@@ -1,0 +1,3268 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TIU Ultra HOTS — Laboratorium Figural &amp; Penalaran Ekstrem CPNS</title>
+  <meta name="description" content="Aplikasi latihan TIU CPNS tingkat sangat tinggi (Ultra HOTS) dengan 20 soal Figural visual ekstrem (Matriks 3x3, Kubus 3D, Proyeksi Ortogonal, Lipatan Diagonal, Pentomino, Puzzle 4x4) dan 10 Numerik-Verbal HOTS.">
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              850: '#141522',
+              900: '#0d0e17',
+              950: '#07080f',
+            },
+            volt: {
+              400: '#a78bfa',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              700: '#6d28d9',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-violet-200 selection:text-violet-950 min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION (Pengganti alert() bawaan browser)                 -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- CUSTOM MODAL KONFIRMASI (Pengganti confirm() bawaan browser)          -->
+  <!-- ===================================================================== -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-obsidian-950/70 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+      <div class="flex items-start gap-3.5">
+        <div id="modal-icon-wrap" class="w-10 h-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div class="flex-1">
+          <h3 id="modal-title" class="text-lg font-extrabold text-slate-900">Konfirmasi</h3>
+          <p id="modal-message" class="mt-1.5 text-sm text-slate-600 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="modal-cancel-btn" type="button" class="px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+          Batal
+        </button>
+        <button id="modal-confirm-btn" type="button" class="px-4 py-2.5 text-sm font-bold text-white bg-violet-600 hover:bg-violet-700 rounded-xl transition-colors">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL ZOOM DIAGRAM (Inspeksi Visual Presisi untuk Figural Ultra HOTS) -->
+  <!-- ===================================================================== -->
+  <div id="zoom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-obsidian-950/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full p-5 sm:p-7 border border-slate-200 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-violet-600">Mode Inspeksi Diagram</span>
+          <h3 id="zoom-modal-title" class="text-base font-extrabold text-slate-900">Pratinjau Diperbesar</h3>
+        </div>
+        <button onclick="closeZoomModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors" aria-label="Tutup Zoom">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="zoom-modal-body" class="flex-1 overflow-auto flex items-center justify-center p-4 bg-slate-50 rounded-2xl border border-slate-200">
+        <!-- Diisi dinamis dengan skala diperbesar -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- NAVBAR UTAMA                                                          -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <button onclick="navigateHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-obsidian-900 text-amber-400 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform border border-violet-500/40">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5"/>
+            <line x1="12" y1="22" x2="12" y2="12"/>
+            <line x1="22" y1="8.5" x2="12" y2="12"/>
+            <line x1="2" y1="8.5" x2="12" y2="12"/>
+          </svg>
+        </div>
+        <div>
+          <div class="font-black text-sm sm:text-base tracking-tight text-slate-950 leading-none flex items-center gap-1.5">
+            <span>TIU Ultra HOTS</span>
+            <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-extrabold uppercase tracking-wider">Extreme</span>
+          </div>
+          <div class="text-[11px] font-semibold text-violet-700 mt-0.5">Lab Figural &amp; Penalaran Tingkat Tinggi</div>
+        </div>
+      </button>
+
+      <!-- Desktop Menu -->
+      <nav id="landing-nav" class="hidden md:flex items-center gap-1 text-sm font-semibold text-slate-600">
+        <a href="#arena-ekstrem" onclick="navigateHome('arena-ekstrem')" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-violet-700 transition-colors">Arena Ekstrem</a>
+        <a href="#drilling-spesialis" onclick="navigateHome('drilling-spesialis')" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-violet-700 transition-colors">Drilling Spesialis</a>
+        <a href="#riwayat-lab" onclick="navigateHome('riwayat-lab')" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-violet-700 transition-colors">Log Performa</a>
+      </nav>
+
+      <!-- Quick Action -->
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-violet-50 text-violet-800 border border-violet-200">
+          30 Soal Baru • 20 Figural
+        </span>
+        <button id="nav-start-btn" onclick="startSession('survival-figural', 'survival')" class="px-3.5 py-2 text-xs sm:text-sm font-extrabold rounded-xl bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-colors">
+          Survival 3 Nyawa
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: BERANDA / LAB DASHBOARD                                       -->
+  <!-- ===================================================================== -->
+  <main id="view-home" class="flex-1">
+    <!-- Resume Banner -->
+    <div id="resume-banner" class="hidden bg-violet-50 border-b border-violet-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-sm text-slate-900">
+          <span class="w-2.5 h-2.5 rounded-full bg-violet-600 animate-pulse shrink-0"></span>
+          <span id="resume-banner-text" class="font-semibold">Sesi TIU Ultra HOTS tersimpan.</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="discardSavedSession()" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-red-700 bg-white rounded-lg border border-slate-200 transition-colors">
+            Hapus
+          </button>
+          <button onclick="resumeSavedSession()" class="px-3.5 py-1.5 text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 rounded-lg shadow-sm transition-colors">
+            Lanjutkan Sesi →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HERO SECTION -->
+    <section class="relative overflow-hidden bg-obsidian-950 text-white">
+      <!-- Latar Grid Isometrik / Analitis -->
+      <div class="absolute inset-0 pointer-events-none opacity-25" aria-hidden="true">
+        <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="ultra-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(167,139,250,0.28)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#ultra-grid)"/>
+        </svg>
+      </div>
+      <div class="absolute -top-28 right-0 w-[28rem] h-[28rem] bg-violet-600/25 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-28 left-0 w-96 h-96 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20">
+        <div class="grid lg:grid-cols-12 gap-10 items-center">
+          <!-- Kiri: Copywriting -->
+          <div class="lg:col-span-7">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-violet-400/30 text-xs font-bold text-amber-300 mb-5">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+              <span>Level SANGAT HOTS • 100% Bank Soal Baru &amp; Diagram SVG Presisi</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-[1.08] text-white">
+              Laboratorium <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-violet-300 to-emerald-300">TIU Ultra HOTS</span> Khusus Penalaran Ekstrem.
+            </h1>
+
+            <p class="mt-4 sm:mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+              Diciptakan bagi Anda yang mengincar skor TIU 160–175. Seluruh <strong class="text-white">20 soal Figural Ekstrem</strong> menguji aturan berlapis: Matriks Aljabar &amp; XOR, Dual-Grid Wrap-Around, Kubus 3D Kiralitas, Proyeksi Ortogonal Balok, Lipatan Diagonal Ganda, Simetri Pentomino, hingga Puzzle 4×4.
+            </p>
+
+            <div class="mt-7 flex flex-wrap items-center gap-3">
+              <button onclick="startSession('ultra-figural-20', 'practice')" class="px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-obsidian-950 font-black text-sm sm:text-base shadow-lg shadow-amber-500/20 transition-all flex items-center gap-2">
+                <span>Bedah 20 Figural Ekstrem</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </button>
+              <button onclick="startSession('survival-figural', 'survival')" class="px-5 py-3.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 border border-rose-400/40 text-white font-bold text-sm sm:text-base transition-colors flex items-center gap-2">
+                <span>Mode Survival (3 Nyawa)</span>
+              </button>
+              <button onclick="startSession('tiu-ultra-30', 'exam')" class="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm sm:text-base transition-colors">
+                Simulasi TIU 30 Soal
+              </button>
+            </div>
+
+            <!-- Metrik -->
+            <div class="mt-9 pt-7 border-t border-white/10 grid grid-cols-3 gap-4 max-w-lg">
+              <div>
+                <div class="text-2xl sm:text-3xl font-black font-mono text-amber-300">20</div>
+                <div class="text-xs text-slate-400 mt-0.5">Figural Ultra-HOTS</div>
+              </div>
+              <div>
+                <div class="text-2xl sm:text-3xl font-black font-mono text-violet-300">10</div>
+                <div class="text-xs text-slate-400 mt-0.5">Numerik &amp; Verbal HOTS</div>
+              </div>
+              <div>
+                <div class="text-2xl sm:text-3xl font-black font-mono text-emerald-400">3♥</div>
+                <div class="text-xs text-slate-400 mt-0.5">Mode Tantangan Survival</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kanan: Peta Materi Ekstrem -->
+          <div class="lg:col-span-5">
+            <div class="bg-obsidian-900/95 border border-violet-500/30 rounded-3xl p-6 shadow-2xl">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Tingkat Kesulitan: Mensa / APM</span>
+                  <h2 class="text-base font-extrabold text-white mt-0.5">Pola Jebakan Tingkat Lanjut</h2>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-xs font-mono font-bold text-rose-300">LVL 5</span>
+              </div>
+
+              <div class="space-y-2.5 text-xs">
+                <div class="p-3 rounded-2xl bg-white/5 border border-white/10 flex items-start gap-3">
+                  <span class="px-2 py-1 rounded-lg bg-violet-600/40 text-violet-200 font-mono font-bold shrink-0">01</span>
+                  <div>
+                    <div class="font-bold text-white">Matriks 3×3 Berlapis (4 Soal)</div>
+                    <p class="text-slate-400 mt-0.5">XOR + rotasi takik, aljabar hitam/putih baris-kolom, dual-grid wrap-around &amp; union rotasi 90°.</p>
+                  </div>
+                </div>
+                <div class="p-3 rounded-2xl bg-white/5 border border-white/10 flex items-start gap-3">
+                  <span class="px-2 py-1 rounded-lg bg-amber-500/30 text-amber-200 font-mono font-bold shrink-0">02</span>
+                  <div>
+                    <div class="font-bold text-white">Spasial 3D, Proyeksi &amp; Puzzle (6 Soal)</div>
+                    <p class="text-slate-400 mt-0.5">Jaring kubus tangga (jebakan kiralitas), deduksi 2 sudut kubus, proyeksi tampak depan 3D, lipatan diagonal &amp; komplemen 4×4.</p>
+                  </div>
+                </div>
+                <div class="p-3 rounded-2xl bg-white/5 border border-white/10 flex items-start gap-3">
+                  <span class="px-2 py-1 rounded-lg bg-emerald-500/30 text-emerald-200 font-mono font-bold shrink-0">03</span>
+                  <div>
+                    <div class="font-bold text-white">Serial, Analogi &amp; Topologi (10 Soal)</div>
+                    <p class="text-slate-400 mt-0.5">Tumpang tindih bidak, osilasi sudut +135°/−45°, domino tukar-warna, simetri pentomino, &amp; hitung wilayah tertutup.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3.5 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+                <span>Fitur <strong class="text-white">Zoom Diagram</strong> &amp; Hint Bertahap</span>
+                <span class="font-mono text-emerald-400">SVG A–E 100%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: ARENA UTAMA ULTRA HOTS -->
+    <section id="arena-ekstrem" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+      <div class="mb-8">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-violet-700">Arena Utama</span>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-950 mt-1">Pilih Mode Uji Nyali Figural &amp; TIU</h2>
+        <p class="text-sm sm:text-base text-slate-600 mt-1.5 max-w-2xl">
+          Setiap soal dirancang memiliki minimal satu pengecoh jebakan (seperti bayangan cermin/kiralitas atau tampak samping) agar ketelitian Anda teruji penuh.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <!-- Kartu 1: 20 Figural Ultra-HOTS -->
+        <article class="bg-white rounded-3xl border-2 border-violet-200 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-violet-100 text-violet-800">20 Soal Visual</span>
+              <span class="font-mono text-xs font-bold text-slate-500">20 Menit</span>
+            </div>
+            <h3 class="text-xl font-black text-slate-950">Maraton 20 Figural Ultra-HOTS</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Kumpulan lengkap 20 soal figural visual terbaru dari Matriks 3×3 hingga Spasial 3D dan Proyeksi Ortogonal.
+            </p>
+            <div id="best-ultra-figural-20" class="mt-4 text-xs font-bold text-violet-700">Belum dikerjakan</div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 grid grid-cols-2 gap-2">
+            <button onclick="startSession('ultra-figural-20', 'practice')" class="px-3 py-2.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 text-xs font-bold transition-colors">
+              Mode Belajar
+            </button>
+            <button onclick="startSession('ultra-figural-20', 'exam')" class="px-3 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition-colors">
+              Mode Ujian
+            </button>
+          </div>
+        </article>
+
+        <!-- Kartu 2: MODE SURVIVAL (3 NYAWA) -->
+        <article class="relative bg-gradient-to-br from-obsidian-900 via-obsidian-950 to-rose-950 text-white rounded-3xl border border-rose-500/40 p-6 shadow-lg hover:shadow-xl transition-all flex flex-col justify-between overflow-hidden">
+          <div class="absolute -right-10 -top-10 w-36 h-36 bg-rose-500/20 rounded-full blur-2xl pointer-events-none"></div>
+          <div class="relative">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-rose-500 text-white">SURVIVAL • 3 ♥</span>
+              <span class="font-mono text-xs font-bold text-amber-300">12 Acak • 10 Mnt</span>
+            </div>
+            <h3 class="text-xl font-black text-white">Tantangan Survival Figural</h3>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+              Setiap jawaban langsung dikunci dan dinilai seketika. Salah 3 kali berarti <strong class="text-rose-300">Game Over</strong>! Latih akurasi tanpa ragu di bawah tekanan.
+            </p>
+            <div id="best-survival-figural" class="mt-4 text-xs font-bold text-amber-300">Belum dikerjakan</div>
+          </div>
+          <div class="relative mt-6 pt-4 border-t border-white/10">
+            <button onclick="startSession('survival-figural', 'survival')" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-obsidian-950 text-sm font-black transition-colors">
+              Mulai Survival Sekarang →
+            </button>
+          </div>
+        </article>
+
+        <!-- Kartu 3: Simulasi TIU Ultra-HOTS Penuh (30 Soal) -->
+        <article class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-amber-300">TIU FULL • 30 SOAL</span>
+              <span class="font-mono text-xs font-bold text-slate-500">30 Menit</span>
+            </div>
+            <h3 class="text-xl font-black text-slate-950">Simulasi TIU Ultra-HOTS Penuh</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              20 Figural Ekstrem + 5 Numerik HOTS + 5 Verbal Analitis &amp; Logika Ekstrem dengan proyeksi skor resmi BKN 175.
+            </p>
+            <div id="best-tiu-ultra-30" class="mt-4 text-xs font-bold text-slate-700">Belum dikerjakan</div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 grid grid-cols-2 gap-2">
+            <button onclick="startSession('tiu-ultra-30', 'practice')" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors">
+              Belajar
+            </button>
+            <button onclick="startSession('tiu-ultra-30', 'exam')" class="px-3 py-2.5 rounded-xl bg-obsidian-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors">
+              Simulasi CAT
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION: DRILLING SPESIALIS PER KLASTER -->
+    <section id="drilling-spesialis" class="bg-white border-y border-slate-200/80 py-12 sm:py-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="mb-8">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-violet-700">Drilling Bedah Kelemahan</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-950 mt-1">Fokus Klaster Pola Tersulit</h2>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <!-- Klaster Matriks & Serial -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-violet-100 text-violet-800 text-xs font-extrabold">MATRIKS &amp; SERIAL</span>
+                <span class="font-mono text-xs text-slate-500">8 Soal</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-slate-950">Matriks 3×3 &amp; Serial Majemuk</h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                Fokus operasi XOR, aljabar matriks baris-kolom, wrap-around, bidak tumpang tindih, dan domino tukar warna.
+              </p>
+            </div>
+            <div class="mt-5 grid grid-cols-2 gap-2">
+              <button onclick="startSession('drill-matrix-serial', 'practice')" class="px-3 py-2 rounded-xl bg-white hover:bg-violet-50 text-violet-700 border border-violet-200 text-xs font-bold transition-colors">Belajar</button>
+              <button onclick="startSession('drill-matrix-serial', 'exam')" class="px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition-colors">Ujian</button>
+            </div>
+          </div>
+
+          <!-- Klaster Spasial 3D & Puzzle -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold">SPASIAL 3D &amp; PUZZLE</span>
+                <span class="font-mono text-xs text-slate-500">6 Soal</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-slate-950">Kubus 3D, Proyeksi &amp; Lipatan</h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                Jaring tangga berorientasi, deduksi kubus 2 sudut, proyeksi tampak depan 3D, lipatan diagonal, &amp; puzzle 4×4.
+              </p>
+            </div>
+            <div class="mt-5 grid grid-cols-2 gap-2">
+              <button onclick="startSession('drill-spatial-3d', 'practice')" class="px-3 py-2 rounded-xl bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 text-xs font-bold transition-colors">Belajar</button>
+              <button onclick="startSession('drill-spatial-3d', 'exam')" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-obsidian-950 text-xs font-extrabold transition-colors">Ujian</button>
+            </div>
+          </div>
+
+          <!-- Klaster Numerik & Verbal Ekstrem -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">NUMERIK &amp; VERBAL</span>
+                <span class="font-mono text-xs text-slate-500">10 Soal</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-slate-950">Penalaran Logis &amp; Kuantitatif</h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                Deret kuadrat, jebakan akar kuadrat, kerja tim parsial, kontraposisi De Morgan, dan teka-teki jujur/bohong.
+              </p>
+            </div>
+            <div class="mt-5 grid grid-cols-2 gap-2">
+              <button onclick="startSession('drill-num-ver', 'practice')" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors">Belajar</button>
+              <button onclick="startSession('drill-num-ver', 'exam')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">Ujian</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: LOG PERFORMA -->
+    <section id="riwayat-lab" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-violet-700">Catatan Evaluasi</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-950 mt-1">Riwayat Skor &amp; Survival</h2>
+        </div>
+        <button id="clear-history-btn" onclick="confirmClearHistory()" class="hidden self-start sm:self-auto px-3.5 py-2 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-xl border border-red-200 transition-colors">
+          Bersihkan Log
+        </button>
+      </div>
+      <div id="history-list" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: ANTARMUKA UJIAN / SURVIVAL / BELAJAR                          -->
+  <!-- ===================================================================== -->
+  <section id="view-exam" class="hidden flex-1 flex-col">
+    <!-- Top Bar Sticky -->
+    <div class="sticky top-16 z-30 bg-obsidian-950 text-white border-b border-violet-500/20 shadow-md">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="confirmExitExam()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition-colors shrink-0" title="Keluar / Simpan">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <div class="min-w-0">
+            <div id="exam-title" class="text-sm sm:text-base font-extrabold truncate">Maraton 20 Figural Ultra-HOTS</div>
+            <div class="text-xs text-slate-400 flex items-center gap-2">
+              <span id="exam-progress-text">Terjawab 0 / 20</span>
+              <span>•</span>
+              <span id="exam-mode-badge" class="text-amber-300 font-bold">Mode Ujian</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 ml-auto">
+          <!-- Indikator Nyawa (Khusus Mode Survival) -->
+          <div id="survival-lives-box" class="hidden items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-950/90 border border-rose-500/40 text-xs font-extrabold text-rose-200">
+            <span>Nyawa:</span>
+            <span id="survival-hearts" class="text-sm tracking-widest text-rose-400">♥♥♥</span>
+          </div>
+
+          <!-- Stopwatch Per Soal -->
+          <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 font-mono text-xs text-slate-300" title="Durasi pada soal ini">
+            <span>Soal:</span>
+            <span id="q-stopwatch" class="font-bold text-white">00:00</span>
+          </div>
+
+          <!-- Timer Utama -->
+          <div id="exam-timer-box" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 font-mono text-sm sm:text-base font-extrabold text-amber-300">
+            <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span id="exam-timer">20:00</span>
+          </div>
+
+          <!-- Navigasi Mobile -->
+          <button onclick="toggleMobileNav()" class="lg:hidden px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white border border-white/15">
+            Peta
+          </button>
+
+          <!-- Selesai -->
+          <button onclick="confirmFinishExam()" class="px-3.5 sm:px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-obsidian-950 text-xs sm:text-sm font-black shadow-sm transition-colors">
+            Selesai
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid Soal & Sidebar -->
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 grid lg:grid-cols-12 gap-6 items-start">
+      <!-- Kolom Soal -->
+      <div class="lg:col-span-8 flex flex-col gap-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7">
+          <!-- Meta Soal -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="q-number-badge" class="px-3 py-1 rounded-lg bg-obsidian-900 text-amber-300 text-xs font-extrabold font-mono">Soal #1</span>
+              <span id="q-subcat-badge" class="px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 border border-violet-200 text-xs font-bold">Figural</span>
+              <span id="q-aspect-badge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Matriks 3×3</span>
+              <span id="q-level-badge" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-extrabold">ULTRA HOTS</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <!-- Zoom Diagram -->
+              <button id="q-zoom-btn" onclick="openZoomCurrent()" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors" title="Perbesar Diagram">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/></svg>
+                <span class="hidden sm:inline">Zoom</span>
+              </button>
+
+              <!-- Hint (Mode Belajar) -->
+              <button id="q-hint-btn" onclick="toggleHintCurrent()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 text-xs font-bold transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                <span>Petunjuk</span>
+              </button>
+
+              <!-- Ragu -->
+              <button id="q-flag-btn" onclick="toggleFlagCurrent()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2z"/></svg>
+                <span>Ragu</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Kotak Petunjuk Pola -->
+          <div id="q-hint-box" class="hidden mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 flex items-start gap-2.5">
+            <span class="font-extrabold text-amber-700 shrink-0">Petunjuk:</span>
+            <span id="q-hint-text" class="leading-relaxed"></span>
+          </div>
+
+          <!-- Teks Soal -->
+          <div id="q-text" class="text-[15px] sm:text-base text-slate-800 leading-relaxed font-semibold whitespace-pre-line"></div>
+
+          <!-- Area Visual Prompt -->
+          <div id="q-visual" class="hidden my-5 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center overflow-x-auto"></div>
+
+          <!-- Opsi Jawaban A–E -->
+          <div id="q-options" class="mt-6"></div>
+
+          <!-- Pembahasan Instan (Mode Belajar & Survival setelah dikunci) -->
+          <div id="q-practice-feedback" class="hidden mt-6 p-4 sm:p-5 rounded-2xl bg-violet-50/80 border border-violet-200">
+            <div class="flex items-center gap-2 text-sm font-extrabold text-violet-950 mb-1.5">
+              <svg class="w-4 h-4 text-violet-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+              <span id="practice-feedback-title">Pembahasan</span>
+            </div>
+            <p id="practice-feedback-body" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+          </div>
+
+          <!-- Footer Kontrol -->
+          <div class="mt-7 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <button id="btn-prev-q" onclick="goToQuestion(state.currentIndex - 1)" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-700 text-sm font-bold transition-colors">
+              ← Sebelumnya
+            </button>
+
+            <button id="btn-clear-ans" onclick="clearCurrentAnswer()" class="text-xs font-semibold text-slate-400 hover:text-red-600 underline underline-offset-2 transition-colors">
+              Kosongkan jawaban
+            </button>
+
+            <button id="btn-next-q" onclick="goToQuestion(state.currentIndex + 1)" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold transition-colors">
+              Selanjutnya →
+            </button>
+          </div>
+        </div>
+
+        <!-- Tips Pintasan Keyboard -->
+        <div class="hidden sm:flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-100 text-xs text-slate-500">
+          <span>Pintasan: <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-slate-700">A</kbd>–<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-slate-700">E</kbd> jawab • <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-slate-700">←</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-slate-700">→</kbd> pindah • <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-slate-700">R</kbd> ragu</span>
+          <span class="text-emerald-600 font-bold">● Auto-save aktif</span>
+        </div>
+      </div>
+
+      <!-- Sidebar Navigasi Nomor -->
+      <aside id="nav-sidebar-wrapper" class="hidden lg:block lg:col-span-4 fixed lg:static inset-0 z-40 lg:z-auto bg-obsidian-950/60 lg:bg-transparent p-4 lg:p-0 flex items-end lg:block">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl lg:shadow-sm p-5 w-full max-h-[82vh] lg:max-h-none overflow-y-auto lg:sticky lg:top-36">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-extrabold text-slate-900 text-sm">Peta Nomor Soal</h3>
+            <button onclick="toggleMobileNav()" class="lg:hidden p-1.5 rounded-lg bg-slate-100 text-slate-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div id="q-nav-grid" class="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-2"></div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 grid grid-cols-2 gap-2.5 text-xs text-slate-600">
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded bg-violet-600 inline-block"></span>
+              <span>Terjawab (<span id="legend-answered">0</span>)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span>
+              <span>Ragu (<span id="legend-flagged">0</span>)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded bg-slate-100 border border-slate-300 inline-block"></span>
+              <span>Kosong (<span id="legend-unanswered">0</span>)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded bg-white border-2 border-violet-600 inline-block"></span>
+              <span>Aktif</span>
+            </div>
+          </div>
+
+          <button onclick="confirmFinishExam()" class="mt-5 w-full py-2.5 rounded-xl bg-obsidian-900 hover:bg-slate-800 text-amber-300 font-extrabold text-sm transition-colors">
+            Selesaikan &amp; Analisis
+          </button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: HASIL, ANALISIS & PEMBAHASAN VISUAL                           -->
+  <!-- ===================================================================== -->
+  <section id="view-result" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <button onclick="navigateHome()" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-violet-700 transition-colors">
+        ← Kembali ke Beranda
+      </button>
+      <div class="flex items-center gap-2">
+        <button onclick="retryCurrentPackage()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-sm font-bold transition-colors">
+          Ulangi Paket
+        </button>
+        <button onclick="document.getElementById('review-section').scrollIntoView({behavior:'smooth'})" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold transition-colors">
+          Bedah Pembahasan ↓
+        </button>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-6 items-start">
+      <!-- Kiri: Analisis Skor -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-7">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <span id="res-package-name" class="text-xs font-extrabold uppercase tracking-wider text-violet-700">Maraton 20 Figural Ultra-HOTS</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-slate-950 mt-1">Laporan Lab Ultra-HOTS</h2>
+              <p id="res-meta-info" class="text-xs sm:text-sm text-slate-500 mt-1">Durasi: 10 mnt</p>
+            </div>
+            <div id="res-status-badge" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-black">
+              LULUS PG TIU
+            </div>
+          </div>
+
+          <!-- 3 Metrik Utama -->
+          <div class="mt-6 grid sm:grid-cols-3 gap-3.5">
+            <div class="p-4 rounded-2xl bg-obsidian-950 text-white">
+              <div class="text-[11px] font-semibold text-slate-400">Proyeksi TIU (Skala 175)</div>
+              <div class="mt-1 flex items-baseline gap-1.5">
+                <span id="res-projected-score" class="text-3xl font-black font-mono text-amber-300">0</span>
+                <span class="text-xs text-slate-400">/ 175</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-1.5">Ambang batas resmi: 80</div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-violet-50 border border-violet-200">
+              <div class="text-[11px] font-bold text-violet-700">Akurasi &amp; Poin</div>
+              <div class="mt-1 flex items-baseline gap-1.5">
+                <span id="res-correct-count" class="text-3xl font-black font-mono text-violet-950">0</span>
+                <span id="res-total-q" class="text-xs text-violet-700">/ 20 Benar</span>
+              </div>
+              <div id="res-actual-points" class="text-[11px] text-slate-600 mt-1.5">Skor 0 / 100</div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-semibold text-slate-500">Kecepatan Rata-rata</div>
+              <div class="mt-1 flex items-baseline gap-1.5">
+                <span id="res-avg-speed" class="text-3xl font-black font-mono text-slate-900">0</span>
+                <span class="text-xs text-slate-500">dtk / soal</span>
+              </div>
+              <div id="res-speed-verdict" class="text-[11px] font-bold text-emerald-700 mt-1.5">Ideal</div>
+            </div>
+          </div>
+
+          <!-- Progress Bar Passing Grade -->
+          <div class="mt-6 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center justify-between text-xs font-bold mb-2">
+              <span class="text-slate-700">Posisi Terhadap Passing Grade TIU (80)</span>
+              <span id="res-pg-pct" class="font-mono text-violet-700">0%</span>
+            </div>
+            <div class="relative w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+              <div id="res-pg-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-700" style="width:0%"></div>
+              <div class="absolute top-0 bottom-0 w-0.5 bg-obsidian-950" style="left:45.7%" title="Passing Grade 80"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-500 mt-1.5 font-mono">
+              <span>0</span>
+              <span>PG: 80</span>
+              <span>Elite: 145+</span>
+              <span>175</span>
+            </div>
+          </div>
+
+          <!-- Rincian Subkategori -->
+          <div id="res-subcat-breakdown" class="mt-5 grid sm:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Pemetaan Per Pola -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-7">
+          <h3 class="text-lg font-black text-slate-950">Diagnosis Akurasi Per Tipe Pola</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Diurutkan dari tipe soal yang paling menantang bagi Anda.</p>
+          <div id="res-aspect-breakdown" class="mt-4 grid sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Kanan: Kartu Shareable -->
+      <div class="lg:col-span-5 lg:sticky lg:top-24">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+          <h3 class="text-base font-black text-slate-950">Kartu Sertifikasi Ultra-HOTS</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Unduh sebagai gambar PNG atau salin ringkasan teks.</p>
+
+          <div class="mt-4 mb-4">
+            <label for="share-name-input" class="block text-xs font-bold text-slate-600 mb-1.5">Nama Peserta (Opsional)</label>
+            <input id="share-name-input" type="text" maxlength="30" placeholder="Contoh: Master Figural CPNS" oninput="updateShareCardPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-violet-600 focus:ring-2 focus:ring-violet-100 outline-none text-sm">
+          </div>
+
+          <!-- Pratinjau Kartu -->
+          <div class="rounded-2xl bg-gradient-to-br from-obsidian-950 via-obsidian-900 to-violet-950 text-white p-5 shadow-lg relative overflow-hidden border border-violet-500/30">
+            <div class="absolute -right-8 -top-8 w-32 h-32 bg-amber-400/20 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="relative">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-black tracking-wider text-amber-300">TIU ULTRA HOTS • EXTREME LAB</span>
+                <span id="card-date" class="text-slate-400">Hari ini</span>
+              </div>
+              <div class="mt-3">
+                <div id="card-user-name" class="text-xl font-black text-white leading-tight">Master Figural CPNS</div>
+                <div id="card-package-label" class="text-xs text-slate-300 mt-0.5">Maraton 20 Figural Ultra-HOTS</div>
+              </div>
+
+              <div class="mt-4 flex items-end justify-between bg-white/10 rounded-xl p-3.5 border border-white/15">
+                <div>
+                  <div class="text-[11px] text-slate-300">Proyeksi Skor TIU</div>
+                  <div class="text-3xl font-black font-mono text-amber-300 leading-none mt-1">
+                    <span id="card-projected">0</span><span class="text-xs text-slate-300 font-normal"> / 175</span>
+                  </div>
+                </div>
+                <span id="card-pg-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-400 text-obsidian-950">LULUS PG</span>
+              </div>
+
+              <div class="mt-3 grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-xl bg-white/10 border border-white/10 p-2.5">
+                  <div class="text-[10px] text-slate-300">Akurasi</div>
+                  <div id="card-accuracy" class="text-sm font-black font-mono text-white mt-0.5">0%</div>
+                </div>
+                <div class="rounded-xl bg-white/10 border border-white/10 p-2.5">
+                  <div class="text-[10px] text-slate-300">Figural</div>
+                  <div id="card-figural" class="text-sm font-black font-mono text-violet-300 mt-0.5">—</div>
+                </div>
+                <div class="rounded-xl bg-white/10 border border-white/10 p-2.5">
+                  <div class="text-[10px] text-slate-300">Kecepatan</div>
+                  <div id="card-speed" class="text-sm font-black font-mono text-white mt-0.5">0 dtk</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 grid grid-cols-2 gap-2.5">
+            <button onclick="downloadResultCardPNG()" class="px-3.5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Unduh PNG</span>
+            </button>
+            <button onclick="copyResultSummary()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+              <span>Salin Teks</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PEMBAHASAN LENGKAP -->
+    <div id="review-section" class="mt-10 pt-8 border-t border-slate-200">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-950">Bedah Logika &amp; Pembahasan Visual</h3>
+          <p class="text-sm text-slate-600 mt-1">Pelajari pola tersembunyi, jebakan kiralitas, dan trik cepatnya.</p>
+        </div>
+
+        <div id="review-filters" class="flex flex-wrap gap-1.5">
+          <button onclick="setReviewFilter('ALL')" data-filter="ALL" class="review-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-obsidian-950 text-white">Semua</button>
+          <button onclick="setReviewFilter('WRONG')" data-filter="WRONG" class="review-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Salah / Kosong</button>
+          <button onclick="setReviewFilter('Figural')" data-filter="Figural" class="review-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Figural</button>
+          <button onclick="setReviewFilter('Numerik')" data-filter="Numerik" class="review-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Numerik</button>
+          <button onclick="setReviewFilter('Verbal')" data-filter="Verbal" class="review-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Verbal</button>
+        </div>
+      </div>
+
+      <div id="review-list" class="space-y-4"></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="mt-auto bg-white border-t border-slate-200 py-7">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">
+      <div><strong class="text-slate-900">TIU Ultra HOTS</strong> • Laboratorium Figural &amp; Penalaran Ekstrem CPNS</div>
+      <div>Seluruh progres dan log skor disimpan lokal di perangkat Anda.</div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- ENGINE JAVASCRIPT: GENERATOR SVG ULTRA-HOTS + BANK 30 SOAL BARU       -->
+  <!-- ===================================================================== -->
+  <script>
+    'use strict';
+
+    /* =======================================================================
+       1. PRIMITIF SVG PRESISI TINGGI UNTUK DIAGRAM ULTRA-HOTS
+       ======================================================================= */
+    const INK = '#0f172a';
+    const VIOLET = '#7c3aed';
+    const AMBER = '#f59e0b';
+    const EMERALD = '#10b981';
+    const ROSE = '#e11d48';
+    const SLATE_LINE = '#cbd5e1';
+
+    function svgBox(inner, size = 76, dashed = false) {
+      const border = dashed
+        ? 'border-2 border-dashed border-violet-500 bg-violet-50'
+        : 'border-2 border-slate-700 bg-white';
+      return `<svg width="${size}" height="${size}" viewBox="0 0 80 80" class="rounded-xl ${border} shrink-0 block">${inner}</svg>`;
+    }
+
+    function qMarkBox(size = 76) {
+      return svgBox(`<text x="40" y="50" text-anchor="middle" font-size="30" font-weight="900" fill="${VIOLET}" font-family="Inter, sans-serif">?</text>`, size, true);
+    }
+
+    function regularPolyPoints(n, cx = 40, cy = 40, r = 24, offsetDeg = -90) {
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const rad = ((offsetDeg + (360 / n) * i) * Math.PI) / 180;
+        pts.push(`${(cx + r * Math.cos(rad)).toFixed(1)},${(cy + r * Math.sin(rad)).toFixed(1)}`);
+      }
+      return pts.join(' ');
+    }
+
+    function matrix3x3(cellsHtml) {
+      return `
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 p-3 rounded-2xl bg-slate-200/75 border border-slate-300">
+          ${cellsHtml.join('')}
+        </div>`;
+    }
+
+    function sequenceRow(itemsHtml) {
+      return `
+        <div class="flex items-center justify-center flex-wrap gap-2 sm:gap-3">
+          ${itemsHtml.join('<span class="text-slate-400 font-black text-lg">→</span>')}
+        </div>`;
+    }
+
+    function analogyRow(a, b, c) {
+      return `
+        <div class="flex items-center justify-center flex-wrap gap-2 sm:gap-3.5">
+          ${a}
+          <span class="font-black text-violet-600 text-xl">:</span>
+          ${b}
+          <span class="font-black text-slate-400 text-xl mx-1">::</span>
+          ${c}
+          <span class="font-black text-violet-600 text-xl">:</span>
+          ${qMarkBox(74)}
+        </div>`;
+    }
+
+    /* =======================================================================
+       2. BUILDER DIAGRAM KHUSUS 20 SOAL FIGURAL ULTRA-HOTS
+       Seluruh koordinat diverifikasi matematis agar 100% akurat dengan kunci.
+       ======================================================================= */
+    const UltraFig = {
+      // UH-FIG-01: Matriks 3x3 Grid 2x2 (XOR) + Takik Luar Berputar 90° CW
+      uf01Cell(filledArr, notchDeg, size = 70) {
+        const pos = [[18, 18], [41, 18], [18, 41], [41, 41]];
+        const squares = pos.map(([x, y], i) =>
+          `<rect x="${x}" y="${y}" width="21" height="21" fill="${filledArr.includes(i) ? INK : '#ffffff'}" stroke="#64748b" stroke-width="1.5"/>`
+        ).join('');
+        const notch = `<g transform="rotate(${notchDeg} 40 40)"><polygon points="33,3 47,3 40,13" fill="${VIOLET}"/></g>`;
+        return svgBox(squares + notch, size);
+      },
+
+      // UH-FIG-02: Matriks 3x3 Aljabar Visual (Hitam = +1, Putih = -1)
+      uf02Cell(val, size = 70) {
+        const count = Math.abs(val);
+        const isBlack = val > 0;
+        const fill = isBlack ? INK : '#ffffff';
+        const stroke = isBlack ? INK : VIOLET;
+        const layouts = {
+          1: [[40, 40]],
+          2: [[28, 40], [52, 40]],
+          3: [[40, 26], [26, 51], [54, 51]],
+          4: [[27, 27], [53, 27], [27, 53], [53, 53]],
+          5: [[25, 25], [55, 25], [40, 40], [25, 55], [55, 55]]
+        };
+        const circles = (layouts[count] || []).map(([x, y]) =>
+          `<circle cx="${x}" cy="${y}" r="7.5" fill="${fill}" stroke="${stroke}" stroke-width="2.8"/>`
+        ).join('');
+        return svgBox(circles, size);
+      },
+
+      // UH-FIG-03: Matriks 3x3 Dual-Grid Wrap-Around (Kotak Ungu & Lingkaran Emas)
+      uf03Cell(sqRC, ciRC, size = 70) {
+        let out = '';
+        const step = 22, pad = 7;
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const x = pad + c * step, y = pad + r * step;
+            const isSq = sqRC[0] === r && sqRC[1] === c;
+            out += `<rect x="${x}" y="${y}" width="${step}" height="${step}" fill="${isSq ? VIOLET : '#ffffff'}" stroke="#94a3b8" stroke-width="1.3"/>`;
+            if (ciRC[0] === r && ciRC[1] === c) {
+              out += `<circle cx="${x + step / 2}" cy="${y + step / 2}" r="6.5" fill="${AMBER}" stroke="${INK}" stroke-width="2"/>`;
+            }
+          }
+        }
+        return svgBox(out, size);
+      },
+
+      // UH-FIG-04: Matriks 3x3 Union + Rotasi 90° CW pada 4 Ruas Utama
+      uf04Cell(spokes, size = 70) {
+        const map = { N: [40, 12], E: [68, 40], S: [40, 68], W: [12, 40] };
+        const frame = `<rect x="12" y="12" width="56" height="56" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+        const lines = spokes.map(d => {
+          const [x2, y2] = map[d];
+          return `<line x1="40" y1="40" x2="${x2}" y2="${y2}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="${x2}" cy="${y2}" r="4" fill="${VIOLET}"/>`;
+        }).join('');
+        return svgBox(frame + lines + `<circle cx="40" cy="40" r="4.5" fill="${INK}"/>`, size);
+      },
+
+      // UH-FIG-05: Serial 3 Atribut (Segitiga Sudut CW, Panah CCW Bertingkat, Pusat Bergantian)
+      uf05Cell(cornerIdx, arrowDeg, darkCenter, size = 74) {
+        const corners = [
+          `<polygon points="4,4 22,4 4,22" fill="${INK}"/>`,
+          `<polygon points="76,4 58,4 76,22" fill="${INK}"/>`,
+          `<polygon points="76,76 58,76 76,58" fill="${INK}"/>`,
+          `<polygon points="4,76 22,76 4,58" fill="${INK}"/>`
+        ];
+        const arrow = `
+          <g transform="rotate(${arrowDeg} 40 40)">
+            <line x1="40" y1="54" x2="40" y2="20" stroke="${VIOLET}" stroke-width="4" stroke-linecap="round"/>
+            <polyline points="30,30 40,18 50,30" fill="none" stroke="${VIOLET}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>`;
+        const dot = `<circle cx="40" cy="40" r="7" fill="${darkCenter ? AMBER : '#ffffff'}" stroke="${INK}" stroke-width="2.5"/>`;
+        return svgBox(corners[cornerIdx] + arrow + dot, size);
+      },
+
+      // UH-FIG-06: Serial Keliling 3x3 dengan Tumpang Tindih (Overlap) pada Langkah ke-4
+      uf06Cell(sqIdx, dotIdx, size = 74) {
+        const perim = [[0,0],[0,1],[0,2],[1,2],[2,2],[2,1],[2,0],[1,0]];
+        const sqRC = perim[sqIdx];
+        const dotRC = perim[dotIdx];
+        let out = '';
+        const step = 22, pad = 7;
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const x = pad + c * step, y = pad + r * step;
+            const isSq = sqRC[0] === r && sqRC[1] === c;
+            const isCenter = r === 1 && c === 1;
+            const fill = isSq ? INK : (isCenter ? '#f1f5f9' : '#ffffff');
+            out += `<rect x="${x}" y="${y}" width="${step}" height="${step}" fill="${fill}" stroke="#94a3b8" stroke-width="1.3"/>`;
+            if (dotRC[0] === r && dotRC[1] === c) {
+              out += `<circle cx="${x + step / 2}" cy="${y + step / 2}" r="6.5" fill="${EMERALD}" stroke="${isSq ? '#ffffff' : INK}" stroke-width="2.2"/>`;
+            }
+          }
+        }
+        return svgBox(out, size);
+      },
+
+      // UH-FIG-07: Serial Osilasi Sudut (+135° CW, -45° CCW) + Warna Ujung Bergantian
+      uf07Cell(deg, isFilled, size = 74) {
+        const ticks = [0, 45, 90, 135, 180, 225, 270, 315].map(a =>
+          `<line x1="40" y1="8" x2="40" y2="12" stroke="#cbd5e1" stroke-width="2" transform="rotate(${a} 40 40)"/>`
+        ).join('');
+        const arm = `
+          <g transform="rotate(${deg} 40 40)">
+            <line x1="40" y1="40" x2="40" y2="17" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+            <polygon points="40,10 47,21 33,21" fill="${isFilled ? VIOLET : '#ffffff'}" stroke="${INK}" stroke-width="2"/>
+            <line x1="40" y1="40" x2="40" y2="52" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+          </g>`;
+        return svgBox(`<circle cx="40" cy="40" r="30" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>` + ticks + arm + `<circle cx="40" cy="40" r="4.5" fill="${INK}"/>`, size);
+      },
+
+      // UH-FIG-08: Serial Domino Tukar Warna & Hitungan Berlawanan (Jumlah selalu 7)
+      uf08Domino(topCount, topDark, botCount, botDark, size = 74) {
+        const pips = (n, isDark, oy) => {
+          const fill = isDark ? INK : '#ffffff';
+          const stroke = isDark ? INK : VIOLET;
+          const map = {
+            1: [[40, oy + 16]],
+            2: [[27, oy + 16], [53, oy + 16]],
+            3: [[22, oy + 16], [40, oy + 16], [58, oy + 16]],
+            4: [[26, oy + 9], [54, oy + 9], [26, oy + 23], [54, oy + 23]],
+            5: [[22, oy + 9], [58, oy + 9], [40, oy + 16], [22, oy + 23], [58, oy + 23]],
+            6: [[22, oy + 9], [40, oy + 9], [58, oy + 9], [22, oy + 23], [40, oy + 23], [58, oy + 23]]
+          };
+          return (map[n] || []).map(([x, y]) =>
+            `<circle cx="${x}" cy="${y}" r="4.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`
+          ).join('');
+        };
+        const divider = `<line x1="8" y1="40" x2="72" y2="40" stroke="${INK}" stroke-width="2.6"/>`;
+        return svgBox(divider + pips(topCount, topDark, 6) + pips(botCount, botDark, 42), size);
+      },
+
+      // UH-FIG-09: Analogi 3 Transformasi (Tukar Luar-Dalam, Warna Melekat Bentuk, Rotasi 90° CCW)
+      uf09Cell(outer, outerFill, inner, innerFill, triDeg, dotCorner, size = 74) {
+        const fillMap = { white: '#ffffff', dark: INK };
+        const drawShape = (type, r, fill) => {
+          if (type === 'square') return `<rect x="${40 - r}" y="${40 - r}" width="${r * 2}" height="${r * 2}" fill="${fill}" stroke="${INK}" stroke-width="2.8"/>`;
+          if (type === 'circle') return `<circle cx="40" cy="40" r="${r}" fill="${fill}" stroke="${INK}" stroke-width="2.8"/>`;
+          const pts = regularPolyPoints(3, 40, 40, r * 1.15, -90);
+          return `<g transform="rotate(${triDeg} 40 40)"><polygon points="${pts}" fill="${fill}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/></g>`;
+        };
+        const dc = { TL: [13, 13], TR: [67, 13], BR: [67, 67], BL: [13, 67] }[dotCorner];
+        const dot = `<circle cx="${dc[0]}" cy="${dc[1]}" r="5" fill="${AMBER}" stroke="${INK}" stroke-width="1.8"/>`;
+        return svgBox(drawShape(outer, 24, fillMap[outerFill]) + drawShape(inner, 10.5, fillMap[innerFill]) + dot, size);
+      },
+
+      // UH-FIG-10: Analogi Ekspansi Simetri Lipat 4-Kuadran (D2 vs Jebakan Rotasi C4)
+      uf10PromptA() {
+        return svgBox(`
+          <line x1="40" y1="8" x2="40" y2="72" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <line x1="8" y1="40" x2="72" y2="40" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <path d="M 18 40 A 22 22 0 0 1 40 18" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>
+          <rect x="13" y="13" width="9" height="9" fill="${VIOLET}"/>
+        `, 74);
+      },
+      uf10PromptB() {
+        return svgBox(`
+          <circle cx="40" cy="40" r="22" fill="none" stroke="${INK}" stroke-width="3.5"/>
+          <rect x="13" y="13" width="9" height="9" fill="${VIOLET}"/>
+          <rect x="58" y="13" width="9" height="9" fill="${VIOLET}"/>
+          <rect x="13" y="58" width="9" height="9" fill="${VIOLET}"/>
+          <rect x="58" y="58" width="9" height="9" fill="${VIOLET}"/>
+        `, 74);
+      },
+      uf10PromptC() {
+        return svgBox(`
+          <line x1="40" y1="8" x2="40" y2="72" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <line x1="8" y1="40" x2="72" y2="40" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <line x1="15" y1="15" x2="40" y2="40" stroke="${INK}" stroke-width="3.8" stroke-linecap="round"/>
+          <circle cx="29" cy="14" r="4.5" fill="${VIOLET}"/>
+        `, 74);
+      },
+      uf10Option(linesArr, dotsArr, size = 74) {
+        const lHtml = linesArr.map(([x1, y1, x2, y2]) =>
+          `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK}" stroke-width="3.8" stroke-linecap="round"/>`
+        ).join('');
+        const dHtml = dotsArr.map(([x, y]) =>
+          `<circle cx="${x}" cy="${y}" r="4.5" fill="${VIOLET}"/>`
+        ).join('');
+        return svgBox(lHtml + dHtml, size);
+      },
+
+      // UH-FIG-11: Analogi +2 Sisi, Inversi Warna, 1 Panah Keluar -> 2 Panah Masuk
+      uf11Cell(sides, isDark, arrows, size = 74) {
+        const offset = sides === 4 ? -45 : -90;
+        const poly = `<polygon points="${regularPolyPoints(sides, 40, 40, 17, offset)}" fill="${isDark ? INK : '#ffffff'}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>`;
+        // arrows: array of { deg, dir: 'out'|'in' }
+        const arrowHtml = arrows.map(({ deg, dir }) => {
+          const head = dir === 'out'
+            ? `<polyline points="35,14 40,7 45,14" fill="none" stroke="${VIOLET}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`
+            : `<polyline points="35,16 40,22 45,16" fill="none" stroke="${VIOLET}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+          return `<g transform="rotate(${deg} 40 40)"><line x1="40" y1="22" x2="40" y2="8" stroke="${VIOLET}" stroke-width="2.8" stroke-linecap="round"/>${head}</g>`;
+        }).join('');
+        return svgBox(poly + arrowHtml, size);
+      },
+
+      // UH-FIG-12: Chiral 2D Kompleks (Kunci Asimetris 3 Cabang)
+      uf12Chiral(deg, mirrored = false, size = 78) {
+        const scale = mirrored ? 'scale(-1 1)' : '';
+        const key = `
+          <g transform="translate(40 40) rotate(${deg}) ${scale} translate(-40 -40)">
+            <line x1="40" y1="62" x2="40" y2="18" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+            <line x1="40" y1="18" x2="57" y2="18" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+            <rect x="52" y="13" width="10" height="10" fill="${VIOLET}" stroke="${INK}" stroke-width="1.8"/>
+            <line x1="40" y1="38" x2="24" y2="38" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="22" cy="38" r="5.5" fill="${AMBER}" stroke="${INK}" stroke-width="1.8"/>
+            <line x1="40" y1="62" x2="53" y2="62" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+          </g>`;
+        return svgBox(key, size);
+      },
+
+      // UH-FIG-13: Ketidaksamaan Topologi (Jumlah Wilayah Tertutup: 5 vs 6)
+      uf13Regions(variant, size = 78) {
+        const sq = `<rect x="12" y="12" width="56" height="56" fill="#ffffff" stroke="${INK}" stroke-width="3"/>`;
+        let cuts = '';
+        if (variant === 'A') {
+          cuts = `<line x1="12" y1="12" x2="68" y2="68" stroke="${VIOLET}" stroke-width="2.4"/>
+                  <line x1="68" y1="12" x2="12" y2="68" stroke="${VIOLET}" stroke-width="2.4"/>
+                  <line x1="40" y1="12" x2="40" y2="40" stroke="${VIOLET}" stroke-width="2.4"/>`;
+        } else if (variant === 'B') {
+          cuts = `<line x1="40" y1="12" x2="40" y2="68" stroke="${VIOLET}" stroke-width="2.4"/>
+                  <line x1="12" y1="40" x2="68" y2="40" stroke="${VIOLET}" stroke-width="2.4"/>
+                  <line x1="40" y1="40" x2="68" y2="68" stroke="${VIOLET}" stroke-width="2.4"/>`;
+        } else if (variant === 'C') {
+          cuts = `<line x1="23.2" y1="12" x2="23.2" y2="68" stroke="${VIOLET}" stroke-width="2.4"/>
+                  <line x1="34.4" y1="12" x2="34.4" y2="68" stroke="${VIOLET}" stroke-width="2.4"/>
+                  <line x1="45.6" y1="12" x2="45.6" y2="68" stroke="${VIOLET}" stroke-width="2.4"/>
+                  <line x1="56.8" y1="12" x2="56.8" y2="68" stroke="${VIOLET}" stroke-width="2.4"/>`;
+        } else if (variant === 'D') {
+          // 6 Regions!
+          cuts = `<line x1="40" y1="12" x2="40" y2="68" stroke="${VIOLET}" stroke-width="2.4"/>
+                  <line x1="12" y1="40" x2="68" y2="40" stroke="${VIOLET}" stroke-width="2.4"/>
+                  <line x1="12" y1="12" x2="68" y2="68" stroke="${VIOLET}" stroke-width="2.4"/>`;
+        } else {
+          cuts = `<polygon points="40,12 68,40 40,68 12,40" fill="none" stroke="${VIOLET}" stroke-width="2.4"/>`;
+        }
+        return svgBox(sq + cuts, size);
+      },
+
+      // UH-FIG-14: Ketidaksamaan Pentomino 3x3 (Simetri Lipat: U, T, V, W vs Z)
+      uf14Pentomino(cells, size = 78) {
+        let out = '';
+        const step = 20, pad = 10;
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const on = cells.some(([cr, cc]) => cr === r && cc === c);
+            out += `<rect x="${pad + c * step}" y="${pad + r * step}" width="${step}" height="${step}" fill="${on ? VIOLET : '#f8fafc'}" stroke="${on ? INK : '#cbd5e1'}" stroke-width="${on ? 2 : 1}"/>`;
+          }
+        }
+        return svgBox(out, size);
+      },
+
+      // UH-FIG-15 & 16: Helper Simbol & Kubus Isometrik 3D
+      cubeSym(sym, cx, cy, s = 9) {
+        switch (sym) {
+          case 'dot':
+            return `<circle cx="${cx}" cy="${cy}" r="${s * 0.72}" fill="${INK}"/>`;
+          case 'square':
+            return `<rect x="${cx - s * 0.62}" y="${cy - s * 0.62}" width="${s * 1.24}" height="${s * 1.24}" fill="none" stroke="${VIOLET}" stroke-width="2.6"/>`;
+          case 'cross':
+            return `<path d="M${cx - s * 0.6} ${cy - s * 0.6} L${cx + s * 0.6} ${cy + s * 0.6} M${cx + s * 0.6} ${cy - s * 0.6} L${cx - s * 0.6} ${cy + s * 0.6}" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`;
+          case 'diamond':
+            return `<polygon points="${cx},${cy - s * 0.78} ${cx + s * 0.72},${cy} ${cx},${cy + s * 0.78} ${cx - s * 0.72},${cy}" fill="${AMBER}" stroke="${INK}" stroke-width="1.6"/>`;
+          case 'tri':
+            return `<polygon points="${cx},${cy - s * 0.75} ${cx + s * 0.78},${cy + s * 0.62} ${cx - s * 0.78},${cy + s * 0.62}" fill="${VIOLET}"/>`;
+          case 'plus':
+            return `<path d="M${cx - s * 0.68} ${cy} H${cx + s * 0.68} M${cx} ${cy - s * 0.68} V${cy + s * 0.68}" stroke="${EMERALD}" stroke-width="3" stroke-linecap="round"/>`;
+          case 'star':
+            return `<polygon points="${cx},${cy - s * 0.85} ${cx + s * 0.25},${cy - s * 0.25} ${cx + s * 0.85},${cy - s * 0.25} ${cx + s * 0.38},${cy + s * 0.15} ${cx + s * 0.55},${cy + s * 0.78} ${cx},${cy + s * 0.42} ${cx - s * 0.55},${cy + s * 0.78} ${cx - s * 0.38},${cy + s * 0.15} ${cx - s * 0.85},${cy - s * 0.25} ${cx - s * 0.25},${cy - s * 0.25}" fill="${AMBER}" stroke="${INK}" stroke-width="1.2"/>`;
+          default: return '';
+        }
+      },
+      uf15StairNet() {
+        // Staircase net: (1,0)=dot, (0,1)=cross, (1,1)=tri, (2,1)=diamond, (2,2)=square, (3,2)=plus
+        const cells = [
+          [1, 0, 'dot'], [0, 1, 'cross'], [1, 1, 'tri'],
+          [2, 1, 'diamond'], [2, 2, 'square'], [3, 2, 'plus']
+        ];
+        const u = 38, ox = 12, oy = 12;
+        const body = cells.map(([c, r, sym]) => {
+          const x = ox + c * u, y = oy + r * u;
+          return `<rect x="${x}" y="${y}" width="${u}" height="${u}" fill="#ffffff" stroke="${INK}" stroke-width="2"/>` +
+                 this.cubeSym(sym, x + u / 2, y + u / 2, 10);
+        }).join('');
+        return `<svg width="178" height="138" viewBox="0 0 178 138" class="bg-white rounded-2xl border border-slate-200 p-1">${body}</svg>`;
+      },
+      isoCube(topS, flS, frS, size = 84) {
+        const inner = `
+          <polygon points="40,10 68,25 40,40 12,25" fill="#f8fafc" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="12,25 40,40 40,70 12,55" fill="#ffffff" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="68,25 40,40 40,70 68,55" fill="#f5f3ff" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+          ${this.cubeSym(topS, 40, 25, 7.5)}
+          ${this.cubeSym(flS, 26, 47, 7.8)}
+          ${this.cubeSym(frS, 54, 47, 7.8)}
+        `;
+        return svgBox(inner, size);
+      },
+
+      // UH-FIG-16: Dua Sudut Pandang Kubus 3D
+      uf16Prompt() {
+        return `
+          <div class="flex items-center justify-center flex-wrap gap-5">
+            <div class="flex flex-col items-center gap-1.5">
+              ${this.isoCube('star', 'dot', 'tri', 88)}
+              <span class="text-xs font-bold text-slate-600">Tampak 1</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+              ${this.isoCube('tri', 'cross', 'square', 88)}
+              <span class="text-xs font-bold text-slate-600">Tampak 2</span>
+            </div>
+          </div>`;
+      },
+
+      // UH-FIG-17: Lipatan Kertas Diagonal Ganda
+      uf17Prompt() {
+        const s1 = svgBox(`
+          <rect x="12" y="12" width="56" height="56" fill="#f5f3ff" stroke="${INK}" stroke-width="2.2"/>
+          <line x1="10" y1="10" x2="70" y2="70" stroke="${VIOLET}" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="M24 56 L36 44" stroke="${VIOLET}" stroke-width="2.5" stroke-linecap="round"/>
+          <polyline points="29,44 37,43 36,51" fill="none" stroke="${VIOLET}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        `, 74);
+        const s2 = svgBox(`
+          <polygon points="12,12 68,12 68,68" fill="#ede9fe" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="12,12 12,68 68,68" fill="none" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="3 3"/>
+          <line x1="68" y1="12" x2="40" y2="40" stroke="${VIOLET}" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="M58 48 L46 36" stroke="${VIOLET}" stroke-width="2.5" stroke-linecap="round"/>
+          <polyline points="46,43 45,35 53,36" fill="none" stroke="${VIOLET}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        `, 74);
+        const s3 = svgBox(`
+          <rect x="12" y="12" width="56" height="56" fill="none" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="3 3"/>
+          <polygon points="12,12 68,12 40,40" fill="#ddd6fe" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="40" cy="29" r="3.8" fill="${VIOLET}"/>
+          <rect x="23" y="14" width="6.5" height="6.5" fill="${INK}"/>
+        `, 74);
+        return sequenceRow([s1, s2, s3]);
+      },
+      uf17Unfolded(circles, squares, size = 78) {
+        const base = `
+          <rect x="12" y="12" width="56" height="56" fill="#f5f3ff" stroke="${INK}" stroke-width="2.2"/>
+          <line x1="12" y1="12" x2="68" y2="68" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <line x1="68" y1="12" x2="12" y2="68" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>
+        `;
+        const cHtml = circles.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.8" fill="${VIOLET}"/>`).join('');
+        const sHtml = squares.map(([x, y]) => `<rect x="${x - 3.2}" y="${y - 3.2}" width="6.4" height="6.4" fill="${INK}"/>`).join('');
+        return svgBox(base + cHtml + sHtml, size);
+      },
+
+      // UH-FIG-18: Tumpukan Kubus 3D Isometrik & Proyeksi Ortogonal Tampak Depan
+      uf18IsoStack() {
+        // h[r][c]: r=0(back) -> r=2(front), c=0(left) -> c=2(right)
+        const h = [
+          [2, 3, 1],
+          [2, 1, 1],
+          [0, 1, 0]
+        ];
+        const cx = 110, cy = 88;
+        const W = 22, H = 12, V = 22;
+        let cubesSvg = '';
+
+        const drawUnitCube = (r, c, z) => {
+          const px = cx + (c - r) * W;
+          const py = cy + (c + r) * H - z * V;
+          // Top, Left-front (facing +r), Right-front (facing +c)
+          const top = `${px},${py - V} ${px + W},${py - V + H} ${px},${py - V + 2 * H} ${px - W},${py - V + H}`;
+          const left = `${px - W},${py - V + H} ${px},${py - V + 2 * H} ${px},${py + 2 * H} ${px - W},${py + H}`;
+          const right = `${px + W},${py - V + H} ${px},${py - V + 2 * H} ${px},${py + 2 * H} ${px + W},${py + H}`;
+          return `
+            <polygon points="${left}" fill="#ddd6fe" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
+            <polygon points="${right}" fill="#a78bfa" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
+            <polygon points="${top}" fill="#ffffff" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
+          `;
+        };
+
+        // Painter's algorithm: draw back-to-front (r+c ascending, then z ascending)
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            for (let z = 0; z < h[r][c]; z++) {
+              cubesSvg += drawUnitCube(r, c, z);
+            }
+          }
+        }
+
+        // Panah Merah "DEPAN" menunjuk dari kiri-bawah menuju sisi kiri-depan (+r -> -r)
+        const arrowFront = `
+          <g>
+            <line x1="34" y1="158" x2="64" y2="142" stroke="${ROSE}" stroke-width="3.8" stroke-linecap="round"/>
+            <polygon points="70,139 58,139 63,149" fill="${ROSE}"/>
+            <text x="16" y="172" font-size="11" font-weight="900" fill="${ROSE}" font-family="Inter, sans-serif">DEPAN</text>
+          </g>`;
+
+        return `<svg width="220" height="184" viewBox="0 0 220 184" class="bg-white rounded-2xl border border-slate-200">${cubesSvg}${arrowFront}</svg>`;
+      },
+      uf18Ortho(cols, size = 78) {
+        // cols = [h0, h1, h2] height 0..3
+        const u = 18, ox = 13, baseY = 67;
+        let out = `<line x1="8" y1="${baseY}" x2="72" y2="${baseY}" stroke="#94a3b8" stroke-width="2"/>`;
+        cols.forEach((ht, ci) => {
+          for (let z = 0; z < ht; z++) {
+            out += `<rect x="${ox + ci * u}" y="${baseY - (z + 1) * u}" width="${u}" height="${u}" fill="#ddd6fe" stroke="${INK}" stroke-width="2"/>`;
+          }
+        });
+        return svgBox(out, size);
+      },
+
+      // UH-FIG-19: Puzzle Komplemen 4x4 (Tanpa Pencerminan)
+      uf19Prompt() {
+        // Empty cavity: (0,1),(0,2),(0,3),(1,2),(1,3),(2,2)
+        const empty = ['0,1','0,2','0,3','1,2','1,3','2,2'];
+        const u = 22, pad = 10;
+        let cells = '';
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 4; c++) {
+            const isEmpty = empty.includes(`${r},${c}`);
+            cells += `<rect x="${pad + c * u}" y="${pad + r * u}" width="${u}" height="${u}" fill="${isEmpty ? '#ffffff' : INK}" stroke="${isEmpty ? '#94a3b8' : '#334155'}" stroke-width="1.4" ${isEmpty ? 'stroke-dasharray="3 2"' : ''}/>`;
+          }
+        }
+        return `<svg width="108" height="108" viewBox="0 0 108 108" class="bg-white rounded-2xl border-2 border-slate-700">${cells}</svg>`;
+      },
+      uf19Piece(coords, size = 78) {
+        // coords inside 3x3 box
+        const u = 18, ox = 13, oy = 13;
+        let out = '';
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const on = coords.some(([cr, cc]) => cr === r && cc === c);
+            if (on) {
+              out += `<rect x="${ox + c * u}" y="${oy + r * u}" width="${u}" height="${u}" fill="${VIOLET}" stroke="${INK}" stroke-width="2"/>`;
+            } else {
+              out += `<rect x="${ox + c * u}" y="${oy + r * u}" width="${u}" height="${u}" fill="none" stroke="#f1f5f9" stroke-width="1"/>`;
+            }
+          }
+        }
+        return svgBox(out, size);
+      },
+
+      // UH-FIG-20: Cermin Diagonal (\) diikuti Rotasi 90° Searah Jarum Jam
+      uf20Cell(arrowDeg, circPos, sqPos, diaPos, size = 76) {
+        const pt = { TL: [19, 19], TR: [61, 19], BL: [19, 61], BR: [61, 61] };
+        const [cx, cy] = pt[circPos];
+        const [sx, sy] = pt[sqPos];
+        const [dx, dy] = pt[diaPos];
+        const arrow = `
+          <g transform="rotate(${arrowDeg} 40 40)">
+            <line x1="40" y1="54" x2="40" y2="25" stroke="${INK}" stroke-width="3.8" stroke-linecap="round"/>
+            <polyline points="32,34 40,23 48,34" fill="none" stroke="${INK}" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>`;
+        const circ = `<circle cx="${cx}" cy="${cy}" r="6.5" fill="${VIOLET}"/>`;
+        const sq = `<rect x="${sx - 6}" y="${sy - 6}" width="12" height="12" fill="${INK}"/>`;
+        const dia = `<polygon points="${dx},${dy - 7.5} ${dx + 7.5},${dy} ${dx},${dy + 7.5} ${dx - 7.5},${dy}" fill="${AMBER}" stroke="${INK}" stroke-width="1.6"/>`;
+        return svgBox(arrow + circ + sq + dia, size);
+      },
+      uf20Prompt() {
+        return `
+          <div class="flex items-center justify-center flex-wrap gap-3">
+            <div class="flex flex-col items-center gap-1">
+              ${this.uf20Cell(45, 'TL', 'TR', 'BL', 76)}
+              <span class="text-[11px] font-bold text-slate-500">Gambar Awal</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 text-center">
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-violet-100 text-violet-900">1. Cermin Diagonal ( \ )</span>
+              <span class="text-base font-black text-slate-400">↓</span>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950">2. Rotasi 90° Searah Jarum Jam</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              ${qMarkBox(76)}
+              <span class="text-[11px] font-bold text-violet-700">Hasil Akhir</span>
+            </div>
+          </div>`;
+      }
+    };
+
+    /* =======================================================================
+       3. BANK SOAL TIU ULTRA-HOTS (30 SOAL BARU: 20 FIGURAL + 5 NUM + 5 VER)
+       ======================================================================= */
+    const QUESTION_BANK = [
+      // ===================== 20 SOAL FIGURAL ULTRA-HOTS =====================
+      {
+        id: 'uh-fig-01', subcat: 'Figural', cluster: 'matrix-serial', aspect: 'Matriks 3×3 (XOR + Rotasi)', level: 'ULTRA HOTS',
+        question: 'Perhatikan matriks 3×3 berikut. Kotak ke-3 pada setiap baris dibentuk dari kombinasi petak hitam kotak ke-1 dan ke-2, sekaligus mengikuti rotasi segitiga ungu di tepi luar. Tentukan isi kotak (?).',
+        hint: 'Pisahkan dua aturan: (1) Petak hitam mengikuti aturan XOR (sama-sama hitam saling menghilangkan), (2) Segitiga ungu berputar 90° searah jarum jam per kolom.',
+        promptVisual: () => matrix3x3([
+          UltraFig.uf01Cell([0, 1], 0), UltraFig.uf01Cell([1, 2], 90), UltraFig.uf01Cell([0, 2], 180),
+          UltraFig.uf01Cell([0, 2, 3], 90), UltraFig.uf01Cell([0, 1, 3], 180), UltraFig.uf01Cell([1, 2], 270),
+          UltraFig.uf01Cell([1, 2, 3], 180), UltraFig.uf01Cell([0, 2], 270), qMarkBox(70)
+        ]),
+        optionVisuals: [
+          UltraFig.uf01Cell([0, 1, 3], 0, 74),
+          UltraFig.uf01Cell([0, 1, 3], 90, 74),
+          UltraFig.uf01Cell([0, 1, 2, 3], 0, 74),
+          UltraFig.uf01Cell([2], 0, 74),
+          UltraFig.uf01Cell([0, 2, 3], 0, 74)
+        ],
+        options: ['Hitam TL-TR-BR, takik atas', 'Hitam TL-TR-BR, takik kanan', 'Semua hitam, takik atas', 'Hanya BL hitam, takik atas', 'Hitam TL-BL-BR, takik atas'],
+        answer: 0,
+        explanation: 'Aturan ganda per baris:\n1. Petak hitam (XOR): Petak yang hitam di KEDUA kotak (1 & 2) menjadi putih; yang hanya hitam di salah satunya tetap hitam. Baris 3: {TR, BL, BR} XOR {TL, BL} → BL hilang → tersisa {TL, TR, BR}.\n2. Segitiga ungu berputar +90° CW: Bawah (180°) → Kiri (270°) → Atas (0°).\nMaka jawaban tepat adalah A.'
+      },
+      {
+        id: 'uh-fig-02', subcat: 'Figural', cluster: 'matrix-serial', aspect: 'Matriks 3×3 (Aljabar Visual)', level: 'ULTRA HOTS',
+        question: 'Setiap lingkaran hitam dan putih pada matriks 3×3 berikut mewakili nilai berlawanan yang mengikuti aturan penjumlahan secara baris MAUPUN kolom. Tentukan gambar yang tepat untuk kotak (?).',
+        hint: 'Anggap lingkaran hitam = +1 dan lingkaran putih = −1. Cek penjumlahan Kolom 1 + Kolom 2 = Kolom 3, serta Baris 1 + Baris 2 = Baris 3!',
+        promptVisual: () => matrix3x3([
+          UltraFig.uf02Cell(4), UltraFig.uf02Cell(-2), UltraFig.uf02Cell(2),
+          UltraFig.uf02Cell(-1), UltraFig.uf02Cell(-3), UltraFig.uf02Cell(-4),
+          UltraFig.uf02Cell(3), UltraFig.uf02Cell(-5), qMarkBox(70)
+        ]),
+        optionVisuals: [
+          UltraFig.uf02Cell(2, 74),
+          UltraFig.uf02Cell(-2, 74),
+          UltraFig.uf02Cell(-3, 74),
+          UltraFig.uf02Cell(3, 74),
+          UltraFig.uf02Cell(-4, 74)
+        ],
+        options: ['2 lingkaran hitam (+2)', '2 lingkaran putih (−2)', '3 lingkaran putih (−3)', '3 lingkaran hitam (+3)', '4 lingkaran putih (−4)'],
+        answer: 1,
+        explanation: 'Misalkan lingkaran hitam = +1 dan lingkaran putih = −1 (saling meniadakan):\n• Baris 1: (+4) + (−2) = +2 (2 hitam)\n• Baris 2: (−1) + (−3) = −4 (4 putih)\n• Baris 3: (+3) + (−5) = −2 (2 putih)\nTerverifikasi pula secara kolom ke-3: (+2) + (−4) = −2 (2 putih). Jawaban tepat: B.'
+      },
+      {
+        id: 'uh-fig-03', subcat: 'Figural', cluster: 'matrix-serial', aspect: 'Matriks 3×3 (Dual-Grid)', level: 'ULTRA HOTS',
+        question: 'Amati perpindahan petak ungu dan bola kuning pada matriks 3×3 berikut (pola berlaku konsisten baik ke kanan maupun ke bawah). Tentukan isi kotak (?).',
+        hint: 'Saat bergeser ke kanan: petak ungu bergerak 1 langkah ke kanan, sedangkan bola kuning turun 1 langkah (kembali ke atas jika melewati tepi).',
+        promptVisual: () => matrix3x3([
+          UltraFig.uf03Cell([0, 0], [0, 2]), UltraFig.uf03Cell([0, 1], [1, 2]), UltraFig.uf03Cell([0, 2], [2, 2]),
+          UltraFig.uf03Cell([1, 0], [0, 0]), UltraFig.uf03Cell([1, 1], [1, 0]), UltraFig.uf03Cell([1, 2], [2, 0]),
+          UltraFig.uf03Cell([2, 0], [0, 1]), UltraFig.uf03Cell([2, 1], [1, 1]), qMarkBox(70)
+        ]),
+        optionVisuals: [
+          UltraFig.uf03Cell([2, 2], [2, 0], 74),
+          UltraFig.uf03Cell([2, 2], [0, 1], 74),
+          UltraFig.uf03Cell([2, 2], [2, 1], 74),
+          UltraFig.uf03Cell([2, 1], [2, 2], 74),
+          UltraFig.uf03Cell([2, 2], [1, 2], 74)
+        ],
+        options: ['Ungu kanan-bawah, Kuning kiri-bawah', 'Ungu kanan-bawah, Kuning tengah-atas', 'Ungu kanan-bawah, Kuning tengah-bawah', 'Ungu tengah-bawah, Kuning kanan-bawah', 'Ungu kanan-bawah, Kuning kanan-tengah'],
+        answer: 2,
+        explanation: 'Aturan pergerakan konsisten (wrap-around):\n• Baris 3 ke kanan: Petak ungu bergerak ke kanan (2,0) → (2,1) → (2,2) [kanan-bawah].\n• Bola kuning bergerak turun 1 petak per kolom: (0,1) → (1,1) → (2,1) [tengah-bawah].\nTerverifikasi pula pada Kolom 3 ke bawah: bola kuning bergeser ke kanan melingkar (2,2) → (2,0) → (2,1). Jawaban: C.'
+      },
+      {
+        id: 'uh-fig-04', subcat: 'Figural', cluster: 'matrix-serial', aspect: 'Matriks 3×3 (Union + Rotasi)', level: 'ULTRA HOTS',
+        question: 'Pada setiap baris matriks berikut, kotak ke-1 dan kotak ke-2 digabungkan lalu mengalami satu transformasi geometri untuk membentuk kotak ke-3. Pilih gambar yang benar untuk (?).',
+        hint: 'Gabungkan semua ruas dari kotak 1 dan kotak 2 (Union), lalu putar seluruh hasil gabungan tersebut 90° searah jarum jam!',
+        promptVisual: () => matrix3x3([
+          UltraFig.uf04Cell(['N']), UltraFig.uf04Cell(['E']), UltraFig.uf04Cell(['E', 'S']),
+          UltraFig.uf04Cell(['N', 'W']), UltraFig.uf04Cell(['S']), UltraFig.uf04Cell(['N', 'E', 'W']),
+          UltraFig.uf04Cell(['N', 'S']), UltraFig.uf04Cell(['E']), qMarkBox(70)
+        ]),
+        optionVisuals: [
+          UltraFig.uf04Cell(['N', 'E', 'S'], 74),
+          UltraFig.uf04Cell(['N', 'S', 'W'], 74),
+          UltraFig.uf04Cell(['N', 'E', 'W'], 74),
+          UltraFig.uf04Cell(['E', 'S', 'W'], 74),
+          UltraFig.uf04Cell(['E', 'W'], 74)
+        ],
+        options: ['Ruas N, E, S (tanpa rotasi)', 'Ruas N, S, W', 'Ruas N, E, W (rotasi CCW)', 'Ruas E, S, W', 'Hanya ruas E dan W'],
+        answer: 3,
+        explanation: 'Aturan per baris: Gabungkan (Union) ruas kotak 1 dan kotak 2, lalu putar hasil gabungan 90° searah jarum jam (N→E, E→S, S→W, W→N).\n• Baris 1: {N} ∪ {E} = {N, E} → rotasi 90° CW → {E, S}.\n• Baris 2: {N, W} ∪ {S} = {N, S, W} → rotasi 90° CW → {E, W, N}.\n• Baris 3: {N, S} ∪ {E} = {N, E, S} → rotasi 90° CW → {E, S, W} (pilihan D).'
+      },
+      {
+        id: 'uh-fig-05', subcat: 'Figural', cluster: 'matrix-serial', aspect: 'Serial 3 Atribut', level: 'ULTRA HOTS',
+        question: 'Tiga elemen berubah serentak pada serial di bawah: sudut hitam di pojok, arah panah ungu, dan warna lingkaran pusat. Tentukan gambar ke-5 (?).',
+        hint: 'Perhatikan arah rotasi panah ungu: berlawanan arah jarum jam (CCW) dengan pertambahan sudut −45°, −90°, −135°, lalu −180°!',
+        promptVisual: () => sequenceRow([
+          UltraFig.uf05Cell(0, 0, true),
+          UltraFig.uf05Cell(1, 315, false),
+          UltraFig.uf05Cell(2, 225, true),
+          UltraFig.uf05Cell(3, 90, false),
+          qMarkBox(74)
+        ]),
+        optionVisuals: [
+          UltraFig.uf05Cell(0, 270, false, 74),
+          UltraFig.uf05Cell(0, 270, true, 74),
+          UltraFig.uf05Cell(0, 180, true, 74),
+          UltraFig.uf05Cell(1, 270, true, 74),
+          UltraFig.uf05Cell(0, 90, true, 74)
+        ],
+        options: ['Pojok kiri-atas, panah kiri, pusat putih', 'Pojok kiri-atas, panah kiri, pusat kuning', 'Pojok kiri-atas, panah bawah, pusat kuning', 'Pojok kanan-atas, panah kiri, pusat kuning', 'Pojok kiri-atas, panah kanan, pusat kuning'],
+        answer: 1,
+        explanation: 'Tiga pola independen:\n1. Segitiga hitam pojok bergerak searah jarum jam: TL → TR → BR → BL → kembali ke TL.\n2. Panah ungu berputar BERLAWANAN arah jarum jam dengan kelipatan 45°: 0° → (−45°) 315° → (−90°) 225° → (−135°) 90° → (−180°) 270° (menunjuk ke KIRI).\n3. Pusat bergantian: Kuning → Putih → Kuning → Putih → Kuning.\nJawaban tepat: B.'
+      },
+      {
+        id: 'uh-fig-06', subcat: 'Figural', cluster: 'matrix-serial', aspect: 'Serial Overlap Grid', level: 'ULTRA HOTS',
+        question: 'Petak hitam dan titik hijau bergerak menyusuri 8 petak tepi luar kotak 3×3 (pada langkah ke-4 keduanya bertumpuk di petak yang sama). Tentukan posisi keduanya pada langkah ke-5 (?).',
+        hint: 'Lacak secara terpisah! Petak hitam melompat searah jarum jam dengan langkah bertambah (+1, +2, +3, +4), sementara titik hijau konsisten mundur 2 petak berlawanan jarum jam.',
+        promptVisual: () => sequenceRow([
+          UltraFig.uf06Cell(0, 4),
+          UltraFig.uf06Cell(1, 2),
+          UltraFig.uf06Cell(3, 0),
+          UltraFig.uf06Cell(6, 6),
+          qMarkBox(74)
+        ]),
+        optionVisuals: [
+          UltraFig.uf06Cell(2, 4, 74),
+          UltraFig.uf06Cell(1, 4, 74),
+          UltraFig.uf06Cell(2, 5, 74),
+          UltraFig.uf06Cell(4, 2, 74),
+          UltraFig.uf06Cell(0, 4, 74)
+        ],
+        options: ['Hitam kanan-atas, Hijau kanan-bawah', 'Hitam tengah-atas, Hijau kanan-bawah', 'Hitam kanan-atas, Hijau tengah-bawah', 'Hitam kanan-bawah, Hijau kanan-atas', 'Hitam kiri-atas, Hijau kanan-bawah'],
+        answer: 0,
+        explanation: 'Beri indeks 8 petak tepi searah jarum jam (0=TL, 1=TM, 2=TR, 3=MR, 4=BR, 5=BM, 6=BL, 7=ML):\n• Petak hitam (CW bertingkat +1, +2, +3, +4): 0 → 1 → 3 → 6 → (6+4) mod 8 = 2 (Kanan-Atas).\n• Titik hijau (CCW konstan −2): 4 → 2 → 0 → 6 (bertumpuk!) → 4 (Kanan-Bawah).\nMaka posisi ke-5 adalah pilihan A.'
+      },
+      {
+        id: 'uh-fig-07', subcat: 'Figural', cluster: 'matrix-serial', aspect: 'Serial Osilasi Sudut', level: 'ULTRA HOTS',
+        question: 'Jarum berujung segitiga berikut mengalami perubahan sudut bolak-balik secara bergantian. Tentukan posisi jarum dan warna ujungnya pada langkah ke-5 (?).',
+        hint: 'Amati selisih sudut antar langkah berurutan: langkah ganjil maju +135° searah jarum jam, langkah genap mundur −45° berlawanan jarum jam!',
+        promptVisual: () => sequenceRow([
+          UltraFig.uf07Cell(0, true),
+          UltraFig.uf07Cell(135, false),
+          UltraFig.uf07Cell(90, true),
+          UltraFig.uf07Cell(225, false),
+          qMarkBox(74)
+        ]),
+        optionVisuals: [
+          UltraFig.uf07Cell(180, false, 74),
+          UltraFig.uf07Cell(270, true, 74),
+          UltraFig.uf07Cell(180, true, 74),
+          UltraFig.uf07Cell(315, true, 74),
+          UltraFig.uf07Cell(0, true, 74)
+        ],
+        options: ['Arah 180° (bawah), ujung putih', 'Arah 270° (kiri), ujung ungu', 'Arah 180° (bawah), ujung ungu', 'Arah 315°, ujung ungu', 'Arah 0° (atas), ujung ungu'],
+        answer: 2,
+        explanation: 'Pola osilasi sudut bergantian (+135° CW, −45° CCW):\n• 0° (+135°) → 135°\n• 135° (−45°) → 90°\n• 90° (+135°) → 225°\n• 225° (−45°) → 180° (menghadap BAWAH).\nWarna ujung segitiga bergantian: Ungu → Putih → Ungu → Putih → Ungu. Jawaban: C.'
+      },
+      {
+        id: 'uh-fig-08', subcat: 'Figural', cluster: 'matrix-serial', aspect: 'Serial Domino Majemuk', level: 'ULTRA HOTS',
+        question: 'Cermati pola perubahan jumlah dan letak bulatan hitam serta putih pada rangkaian kartu domino berikut. Kartu manakah yang melanjutkan pola di urutan ke-5 (?)?',
+        hint: 'Jangan hanya melihat angkanya! Lacak pergerakan warna hitam (selalu bertukar Atas↔Bawah dan bertambah +1) dan warna putih (bertukar Bawah↔Atas dan berkurang −1).',
+        promptVisual: () => sequenceRow([
+          UltraFig.uf08Domino(1, true, 6, false),
+          UltraFig.uf08Domino(5, false, 2, true),
+          UltraFig.uf08Domino(3, true, 4, false),
+          UltraFig.uf08Domino(3, false, 4, true),
+          qMarkBox(74)
+        ]),
+        optionVisuals: [
+          UltraFig.uf08Domino(5, false, 2, true, 74),
+          UltraFig.uf08Domino(2, true, 5, false, 74),
+          UltraFig.uf08Domino(5, true, 2, false, 74),
+          UltraFig.uf08Domino(4, true, 3, false, 74),
+          UltraFig.uf08Domino(5, true, 3, false, 74)
+        ],
+        options: ['Atas 5 putih, Bawah 2 hitam', 'Atas 2 hitam, Bawah 5 putih', 'Atas 5 hitam, Bawah 2 putih', 'Atas 4 hitam, Bawah 3 putih', 'Atas 5 hitam, Bawah 3 putih'],
+        answer: 2,
+        explanation: 'Dua deret yang saling bertukar ruang Atas–Bawah tiap langkah:\n• Bulatan HITAM: 1 (Atas) → 2 (Bawah) → 3 (Atas) → 4 (Bawah) → 5 (Atas).\n• Bulatan PUTIH: 6 (Bawah) → 5 (Atas) → 4 (Bawah) → 3 (Atas) → 2 (Bawah).\n(Total bulatan tiap kartu juga selalu 7). Maka kartu ke-5 adalah Atas 5 hitam, Bawah 2 putih (C).'
+      },
+      {
+        id: 'uh-fig-09', subcat: 'Figural', cluster: 'analogy-odd', aspect: 'Analogi 3 Transformasi', level: 'ULTRA HOTS',
+        question: 'Temukan kombinasi tiga transformasi pada pasangan pertama, lalu terapkan aturan yang sama persis pada gambar ketiga untuk mengisi (?).',
+        hint: 'Periksa: (1) Bangun luar & dalam bertukar ukuran, (2) Warna tetap melekat pada bangun asalnya, (3) Keseluruhan gambar (termasuk titik kuning & arah segitiga) diputar 90° berlawanan jarum jam!',
+        promptVisual: () => analogyRow(
+          UltraFig.uf09Cell('square', 'white', 'tri', 'dark', 0, 'TL'),
+          UltraFig.uf09Cell('tri', 'dark', 'square', 'white', 270, 'BL'),
+          UltraFig.uf09Cell('circle', 'dark', 'tri', 'white', 90, 'TR')
+        ),
+        optionVisuals: [
+          UltraFig.uf09Cell('tri', 'white', 'circle', 'dark', 180, 'BR', 74),
+          UltraFig.uf09Cell('tri', 'white', 'circle', 'dark', 0, 'TL', 74),
+          UltraFig.uf09Cell('tri', 'dark', 'circle', 'white', 0, 'TL', 74),
+          UltraFig.uf09Cell('tri', 'white', 'circle', 'dark', 0, 'TR', 74),
+          UltraFig.uf09Cell('circle', 'white', 'tri', 'dark', 0, 'TL', 74)
+        ],
+        options: ['Rotasi 90° CW (hadap bawah, titik BR)', 'Segitiga putih hadap atas, lingkaran hitam, titik TL', 'Warna terbalik (segitiga hitam), titik TL', 'Titik tidak ikut berputar (tetap TR)', 'Tidak bertukar luar-dalam'],
+        answer: 1,
+        explanation: 'Aturan pasangan pertama (A → B):\n1. Bangun luar & dalam bertukar posisi (warna tetap melekat pada bentuk asalnya).\n2. Seluruh gambar diputar 90° BERLAWANAN jarum jam (CCW): segitiga atas (0°) → kiri (270°); titik kuning TL → BL.\nDiterapkan ke C (Lingkaran hitam luar, Segitiga putih hadap kanan 90° dalam, titik TR):\n• Segitiga putih menjadi luar & diputar 90° CCW → menghadap ATAS (0°).\n• Lingkaran hitam masuk ke dalam.\n• Titik kuning TR diputar 90° CCW → berpindah ke TL.\nJawaban tepat: B.'
+      },
+      {
+        id: 'uh-fig-10', subcat: 'Figural', cluster: 'analogy-odd', aspect: 'Analogi Simetri D2 vs C4', level: 'ULTRA HOTS',
+        question: 'Gambar kedua merupakan hasil ekspansi simetris penuh dari kuadran kiri-atas pada gambar pertama. Terapkan jenis simetri yang SAMA pada gambar ketiga untuk menentukan (?).',
+        hint: 'Hati-hati membedakan simetri PENCERMINAN (garis lipat vertikal & horizontal) dengan simetri rotasi kincir! Perhatikan posisi titik ungu di sisi atas/bawah vs kiri/kanan.',
+        promptVisual: () => analogyRow(
+          UltraFig.uf10PromptA(),
+          UltraFig.uf10PromptB(),
+          UltraFig.uf10PromptC()
+        ),
+        optionVisuals: [
+          // A: Jebakan Rotasi 90° (kincir / C4)
+          UltraFig.uf10Option([[15,15,65,65],[65,15,15,65]], [[29,14],[66,29],[51,66],[14,51]], 74),
+          // B: Jebakan Plus (+)
+          UltraFig.uf10Option([[40,12,40,68],[12,40,68,40]], [[29,14],[51,14],[29,66],[51,66]], 74),
+          // C: Hanya refleksi horizontal
+          UltraFig.uf10Option([[15,15,40,40],[65,15,40,40]], [[29,14],[51,14]], 74),
+          // D: BENAR (Refleksi Vertikal & Horizontal penuh -> 4 titik di sisi atas & bawah!)
+          UltraFig.uf10Option([[15,15,65,65],[65,15,15,65]], [[29,14],[51,14],[29,66],[51,66]], 74),
+          // E: Titik di tepi kiri & kanan (salah sumbu)
+          UltraFig.uf10Option([[15,15,65,65],[65,15,15,65]], [[14,29],[66,29],[14,51],[66,51]], 74)
+        ],
+        options: ['Pola X dengan titik berputar kincir (C4)', 'Pola tanda tambah (+) dengan 4 titik', 'Hanya separuh atas (bentuk V)', 'Pola X dengan 4 titik simetris di tepi atas & bawah', 'Pola X dengan 4 titik di tepi kiri & kanan'],
+        answer: 3,
+        explanation: 'Ekspansi dilakukan dengan PENCERMINAN terhadap sumbu vertikal lalu sumbu horizontal:\n• Garis diagonal kiri-atas (TL→pusat) terefleksi ke 4 kuadran membentuk huruf X.\n• Titik ungu yang berada dekat TEPI ATAS (agak ke kiri) dicerminkan ke kanan (tetap di TEPI ATAS), lalu keduanya dicerminkan ke bawah (di TEPI BAWAH).\nJebakan A menggunakan rotasi 90° sehingga titik pindah ke tepi kanan & kiri. Jawaban tepat: D.'
+      },
+      {
+        id: 'uh-fig-11', subcat: 'Figural', cluster: 'analogy-odd', aspect: 'Analogi Multi-Aturan', level: 'ULTRA HOTS',
+        question: 'Empat perubahan terjadi sekaligus antara gambar pertama dan kedua. Manakah gambar yang tepat sebagai pasangan gambar ketiga?',
+        hint: 'Cek keempat aturan: (1) Jumlah sisi +2, (2) Warna isian bangun berbalik, (3) Jumlah panah menjadi 2 di sisi berlawanan, (4) Arah panah berbalik dari keluar menjadi menunjuk ke dalam.',
+        promptVisual: () => analogyRow(
+          UltraFig.uf11Cell(3, false, [{ deg: 0, dir: 'out' }]),
+          UltraFig.uf11Cell(5, true, [{ deg: 0, dir: 'in' }, { deg: 180, dir: 'in' }]),
+          UltraFig.uf11Cell(4, true, [{ deg: 90, dir: 'out' }])
+        ),
+        optionVisuals: [
+          UltraFig.uf11Cell(6, false, [{ deg: 90, dir: 'in' }, { deg: 270, dir: 'in' }], 74),
+          UltraFig.uf11Cell(6, true, [{ deg: 90, dir: 'in' }, { deg: 270, dir: 'in' }], 74),
+          UltraFig.uf11Cell(6, false, [{ deg: 90, dir: 'out' }, { deg: 270, dir: 'out' }], 74),
+          UltraFig.uf11Cell(5, false, [{ deg: 90, dir: 'in' }, { deg: 270, dir: 'in' }], 74),
+          UltraFig.uf11Cell(6, false, [{ deg: 0, dir: 'in' }, { deg: 180, dir: 'in' }], 74)
+        ],
+        options: ['Segienam putih, 2 panah horizontal masuk', 'Segienam hitam, 2 panah horizontal masuk', 'Segienam putih, 2 panah horizontal keluar', 'Segilima putih, 2 panah horizontal masuk', 'Segienam putih, 2 panah vertikal masuk'],
+        answer: 0,
+        explanation: 'Empat aturan transformasi A → B:\n1. Jumlah sisi +2: Segitiga (3) → Segilima (5), maka Persegi (4) → Segienam (6).\n2. Warna bangun berbalik: Putih → Hitam, maka Hitam → Putih.\n3. Jumlah panah: 1 panah → 2 panah pada sumbu yang sama (sisi berlawanan).\n4. Arah panah berbalik: Keluar → Masuk.\nMaka untuk gambar C (panah di sumbu horizontal): Segienam putih dengan 2 panah horizontal menunjuk ke dalam (pilihan A).'
+      },
+      {
+        id: 'uh-fig-12', subcat: 'Figural', cluster: 'analogy-odd', aspect: 'Ketidaksamaan Chiral Kompleks', level: 'ULTRA HOTS',
+        question: 'Empat dari lima gambar kunci bercabang berikut adalah benda yang IDENTIK dan hanya diputar pada bidang 2D. Pilih SATU gambar yang merupakan hasil pencerminan (tidak dapat diperoleh lewat rotasi).',
+        hint: 'Susuri batang dari ujung kaki pendek (tanpa simbol) menuju ujung kotak ungu: ke sisi manakah kotak ungu dan bola kuning masing-masing menjulur?',
+        promptVisual: null,
+        optionVisuals: [
+          UltraFig.uf12Chiral(25, false),
+          UltraFig.uf12Chiral(115, false),
+          UltraFig.uf12Chiral(205, false),
+          UltraFig.uf12Chiral(295, true),
+          UltraFig.uf12Chiral(160, false)
+        ],
+        options: ['Gambar A', 'Gambar B', 'Gambar C', 'Gambar D', 'Gambar E'],
+        answer: 3,
+        explanation: 'Uji orientasi (kiralitas): Jika Anda berjalan sepanjang batang utama dari kaki polos menuju ujung berkotak ungu:\n• Pada A, B, C, dan E: kaki polos & lengan kotak ungu selalu menjulur ke sisi KANAN, sementara bola kuning menjulur ke sisi KIRI.\n• Hanya pada D arahnya terbalik total (kotak ungu & kaki polos di sisi KIRI, bola kuning di sisi KANAN), membuktikan D adalah hasil pencerminan.'
+      },
+      {
+        id: 'uh-fig-13', subcat: 'Figural', cluster: 'analogy-odd', aspect: 'Ketidaksamaan Topologi Wilayah', level: 'ULTRA HOTS',
+        question: 'Setiap persegi di bawah ini dibagi oleh garis-garis lurus menjadi beberapa ruang tertutup. Temukan SATU gambar yang menyimpang dari sifat topologi kelompok lainnya.',
+        hint: 'Bukan bentuk garisnya yang disamakan, melainkan HITUNG jumlah bidang/ruang tertutup (regions) yang terbentuk di dalam masing-masing persegi!',
+        promptVisual: null,
+        optionVisuals: [
+          UltraFig.uf13Regions('A'),
+          UltraFig.uf13Regions('B'),
+          UltraFig.uf13Regions('C'),
+          UltraFig.uf13Regions('D'),
+          UltraFig.uf13Regions('E')
+        ],
+        options: ['Gambar A (5 bidang)', 'Gambar B (5 bidang)', 'Gambar C (5 bidang)', 'Gambar D (6 bidang)', 'Gambar E (5 bidang)'],
+        answer: 3,
+        explanation: 'Hitung jumlah ruang tertutup di dalam setiap persegi:\n• A: 2 diagonal (4 segitiga) + 1 garis bagi atas = 5 ruang.\n• B: 4 kuadran + 1 diagonal di kanan-bawah = 5 ruang.\n• C: 4 garis vertikal membagi menjadi 5 kolom = 5 ruang.\n• D: Garis tengah vertikal + horizontal + 1 diagonal penuh = 6 ruang (kiri-atas terbelah 2, kanan-bawah terbelah 2, ditambah 2 kuadran utuh)!\n• E: 1 belah ketupat pusat + 4 segitiga sudut = 5 ruang.\nYang berbeda adalah D.'
+      },
+      {
+        id: 'uh-fig-14', subcat: 'Figural', cluster: 'analogy-odd', aspect: 'Ketidaksamaan Simetri Pentomino', level: 'ULTRA HOTS',
+        question: 'Kelima bangun di bawah sama-sama tersusun dari tepat 5 petak ungu yang saling terhubung. Pilih SATU bangun yang memiliki sifat simetri berbeda dari keempat lainnya.',
+        hint: 'Coba tarik satu garis lipat (sumbu simetri: vertikal, horizontal, atau diagonal) pada masing-masing gambar. Manakah yang TIDAK memiliki sumbu simetri lipat sama sekali?',
+        promptVisual: null,
+        optionVisuals: [
+          UltraFig.uf14Pentomino([[0,0],[1,0],[1,1],[1,2],[0,2]]), // U (Vertikal)
+          UltraFig.uf14Pentomino([[0,0],[1,0],[2,0],[1,1],[1,2]]), // T (Horizontal)
+          UltraFig.uf14Pentomino([[0,0],[0,1],[0,2],[1,0],[2,0]]), // V (Diagonal \)
+          UltraFig.uf14Pentomino([[0,0],[0,1],[1,1],[1,2],[2,2]]), // W (Diagonal /)
+          UltraFig.uf14Pentomino([[0,0],[0,1],[1,1],[2,1],[2,2]])  // Z (Tidak punya simetri lipat!)
+        ],
+        options: ['Bangun A (Simetri vertikal)', 'Bangun B (Simetri horizontal)', 'Bangun C (Simetri diagonal \\)', 'Bangun D (Simetri diagonal /)', 'Bangun E (Tanpa simetri lipat)'],
+        answer: 4,
+        explanation: 'Analisis sumbu simetri lipat (refleksi):\n• A (bentuk U): punya sumbu simetri vertikal.\n• B (bentuk T): punya sumbu simetri horizontal.\n• C (bentuk V): punya sumbu simetri diagonal utama (\\).\n• D (bentuk tangga W): punya sumbu simetri diagonal miring (/).\n• E (bentuk Z): hanya punya simetri putar 180°, TIDAK memiliki satu pun sumbu simetri lipat (bersifat kiral di bidang 2D). Jawaban: E.'
+      },
+      {
+        id: 'uh-fig-15', subcat: 'Figural', cluster: 'spatial-3d', aspect: 'Spasial 3D (Kubus + Kiralitas)', level: 'ULTRA HOTS',
+        question: 'Jaring-jaring kubus model tangga di bawah ini dilipat ke arah belakang sehingga simbol berada di sisi luar. Hati-hati terhadap jebakan arah bertetangga—pilih SATU kubus yang benar-benar dapat dibentuk!',
+        hint: 'Pertama tentukan 3 pasang sisi berhadapan (●↔□, ✕↔◆, ▲↔+). Lalu periksa urutan putaran searah jarum jam di sudut temu antara ● (atas), ▲ (depan), dan ◆ (kanan) agar tidak terjebak bayangan cermin!',
+        promptVisual: () => UltraFig.uf15StairNet(),
+        optionVisuals: [
+          UltraFig.isoCube('dot', 'square', 'tri'),      // A: ● dan □ berhadapan (MUSTAHIL)
+          UltraFig.isoCube('cross', 'tri', 'diamond'),   // B: ✕ dan ◆ berhadapan (MUSTAHIL)
+          UltraFig.isoCube('dot', 'diamond', 'tri'),     // C: JEBAKAN KIRALITAS (kiri/kanan tertukar!)
+          UltraFig.isoCube('dot', 'tri', 'diamond'),     // D: BENAR!
+          UltraFig.isoCube('tri', 'plus', 'dot')         // E: ▲ dan + berhadapan (MUSTAHIL)
+        ],
+        options: ['Kubus A', 'Kubus B', 'Kubus C (Jebakan Cermin)', 'Kubus D', 'Kubus E'],
+        answer: 3,
+        explanation: '1. Pasangan sisi BERHADAPAN (mustahil terlihat bersamaan):\n• ● ↔ □ (menggugurkan A)\n• ✕ ↔ ◆ (menggugurkan B)\n• ▲ ↔ + (menggugurkan E)\n\n2. Uji kiralitas antara C dan D: Tahan ▲ di sisi DEPAN. Ketika ● dilipat ke ATAS dan ◆ dilipat ke KANAN, jika Anda melihat kubus dari sudut atas-kanan-depan, maka urutan yang benar adalah Atas = ●, Kiri-Depan = ▲, Kanan-Depan = ◆.\nPilihan C menukar ▲ dan ◆ (bayangan cermin), sehingga kubus yang benar adalah D.'
+      },
+      {
+        id: 'uh-fig-16', subcat: 'Figural', cluster: 'spatial-3d', aspect: 'Deduksi Kubus 3D (2 Sudut)', level: 'ULTRA HOTS',
+        question: 'Sebuah kubus memiliki tepat 6 simbol berbeda pada masing-masing sisinya: ★, ●, ▲, ✕, □, dan +. Berdasarkan dua tampilan kubus di bawah ini, manakah SATU tampilan kubus yang PASTI MUSTAHIL terjadi?',
+        hint: 'Cari simbol yang muncul di KEDUA tampilan (▲). Keempat sisi yang terlihat bersamanya pasti bertetangga, sehingga simbol ke-6 yang belum muncul (+) pasti berada tepat berhadapan dengan ▲!',
+        promptVisual: () => UltraFig.uf16Prompt(),
+        optionVisuals: [
+          UltraFig.isoCube('dot', 'tri', 'star'),        // A: VALID (rotasi Tampak 1)
+          UltraFig.isoCube('tri', 'star', 'dot'),        // B: VALID (rotasi Tampak 1)
+          UltraFig.isoCube('star', 'plus', 'dot'),       // C: VALID (mengganti ▲ ke sisi belakang + membalik urutan)
+          UltraFig.isoCube('tri', 'plus', 'square'),     // D: MUSTAHIL (▲ dan + berhadapan!)
+          UltraFig.isoCube('square', 'tri', 'cross')     // E: VALID (rotasi Tampak 2)
+        ],
+        options: ['Kubus A', 'Kubus B', 'Kubus C', 'Kubus D', 'Kubus E'],
+        answer: 3,
+        explanation: 'Perhatikan simbol yang muncul pada kedua tampilan adalah ▲.\nDari Tampak 1 dan Tampak 2, empat sisi yang BERTETANGGA dengan ▲ adalah: ★, ●, ✕, dan □.\nSatu-satunya simbol tersisa adalah +, sehingga secara mutlak pasangan ▲ dan + SALING BERHADAPAN.\n• Kubus A, B, dan E konsisten dengan rotasi sudut pandang kedua tampilan awal.\n• Kubus C konsisten dengan mengganti ▲ menjadi + di sisi seberang (urutan searah jarum jam berbalik: ★→●→+).\n• Kubus D menampilkan ▲ dan + berdampingan sekaligus—hal ini PASTI MUSTAHIL!'
+      },
+      {
+        id: 'uh-fig-17', subcat: 'Figural', cluster: 'spatial-3d', aspect: 'Lipatan Diagonal Ganda', level: 'ULTRA HOTS',
+        question: 'Kertas persegi dilipat dua kali mengikuti garis diagonal (kiri-bawah ke kanan-atas, lalu kanan-bawah ke kiri-atas), kemudian dilubangi satu lingkaran ungu dan satu persegi hitam. Bagaimanakah pola lubang setelah kertas dibuka penuh?',
+        hint: 'Buka lipatan secara terbalik: refleksikan terlebih dahulu terhadap garis miring ( / ) ke kanan-bawah, lalu refleksikan keempat lubang terhadap garis diagonal utama ( \\ ).',
+        promptVisual: () => UltraFig.uf17Prompt(),
+        optionVisuals: [
+          UltraFig.uf17Unfolded([[29, 29], [51, 29], [29, 51], [51, 51]], [[26, 17], [17, 26], [63, 54], [54, 63]]),
+          UltraFig.uf17Unfolded([[40, 29], [51, 40], [29, 40], [40, 51]], [[54, 17], [63, 26], [17, 54], [26, 63]]),
+          UltraFig.uf17Unfolded([[40, 29], [51, 40], [29, 40], [40, 51]], [[26, 17], [17, 26], [63, 54], [54, 63]]),
+          UltraFig.uf17Unfolded([[40, 29], [51, 40], [29, 40], [40, 51]], [[26, 17], [54, 17], [17, 26], [63, 26], [17, 54], [63, 54], [26, 63], [54, 63]]),
+          UltraFig.uf17Unfolded([[40, 29], [51, 40]], [[26, 17], [63, 54]])
+        ],
+        options: ['Lingkaran membentuk X di tengah', 'Persegi di pojok TR & BL', 'Lingkaran membentuk + (wajik), persegi mengapit sudut TL & BR', '8 persegi di seluruh sudut', 'Hanya terbuka 1 kali lipatan'],
+        answer: 2,
+        explanation: 'Buka lipatan bertahap (titik pusat kertas = (40,40)):\n1. Lingkaran ungu berada tepat di garis vertikal atas pusat (40,29). Saat lipatan ke-2 dibuka (refleksi x+y=80) muncul di kanan (51,40); saat lipatan ke-1 dibuka (refleksi y=x) muncul di kiri (29,40) dan bawah (40,51) → membentuk pola tanda + (wajik).\n2. Persegi hitam di tepi atas-kiri (26,17) berefleksi ke tepi kanan-bawah (63,54), lalu refleksi y=x memunculkan pasangan (17,26) dan (54,63) sehingga mengapit sudut Kiri-Atas (TL) dan Kanan-Bawah (BR).\nJawaban tepat: C.'
+      },
+      {
+        id: 'uh-fig-18', subcat: 'Figural', cluster: 'spatial-3d', aspect: 'Proyeksi Ortogonal 3D', level: 'ULTRA HOTS',
+        question: 'Perhatikan tumpukan kubus satuan 3D isometrik di bawah ini. Jika Anda memandang tumpukan tersebut lurus dari arah panah merah ("DEPAN"), manakah proyeksi 2D (tampak depan) yang paling tepat?',
+        hint: 'Untuk setiap kolom (Kiri, Tengah, Kanan) dilihat sejajar arah panah DEPAN, ambil tinggi tumpukan MAKSIMAL sepanjang kedalaman kolom tersebut!',
+        promptVisual: () => UltraFig.uf18IsoStack(),
+        optionVisuals: [
+          UltraFig.uf18Ortho([3, 2, 1]), // A: Jebakan tampak samping kanan
+          UltraFig.uf18Ortho([2, 3, 1]), // B: BENAR! (Kiri=2, Tengah=3, Kanan=1)
+          UltraFig.uf18Ortho([1, 3, 2]), // C: Jebakan terbalik kiri-kanan
+          UltraFig.uf18Ortho([2, 1, 1]), // D: Jebakan hanya melihat baris tengah
+          UltraFig.uf18Ortho([2, 3, 2])  // E: Salah tinggi kolom kanan
+        ],
+        options: ['Tinggi [3, 2, 1] (Tampak samping)', 'Tinggi [2, 3, 1]', 'Tinggi [1, 3, 2] (Tercermin)', 'Tinggi [2, 1, 1]', 'Tinggi [2, 3, 2]'],
+        answer: 1,
+        explanation: 'Arah panah DEPAN memandang lurus menembus barisan sejajar sisi ungu muda:\n• Kolom KIRI: terdapat tumpukan setinggi 2 kubus di baris tengah dan belakang → tinggi tampak depan = 2.\n• Kolom TENGAH: terlihat 1 kubus di depan, 1 di tengah, dan menara 3 kubus di belakang → tinggi tampak depan = 3.\n• Kolom KANAN: terdapat tumpukan setinggi 1 kubus → tinggi tampak depan = 1.\nMaka profil ortogonal tampak depan adalah [2, 3, 1] (pilihan B).'
+      },
+      {
+        id: 'uh-fig-19', subcat: 'Figural', cluster: 'spatial-3d', aspect: 'Puzzle Komplemen 4×4', level: 'ULTRA HOTS',
+        question: 'Pilih SATU kepingan ungu di bawah ini yang dapat mengisi rongga putih pada papan 4×4 secara SEMPURNA hanya dengan cara digeser atau diputar pada bidang datar (DILARANG membalik/mencerminkan kepingan!).',
+        hint: 'Perhatikan rongga putih terdiri atas 6 petak: batang lurus panjang 3 di atas, 2 petak di kanan tengah, dan 1 kaki di tengah-bawah. Putar rongga tersebut 90° searah jarum jam dan waspadai kepingan cermin (A)!',
+        promptVisual: () => UltraFig.uf19Prompt(),
+        optionVisuals: [
+          UltraFig.uf19Piece([[0,0],[0,1],[0,2],[1,0],[1,1],[2,1]]), // A: JEBAKAN CERMIN!
+          UltraFig.uf19Piece([[0,0],[0,1],[0,2],[1,1],[2,1]]),       // B: Kurang 1 petak (hanya 5)
+          UltraFig.uf19Piece([[0,2],[1,0],[1,1],[1,2],[2,1],[2,2]]), // C: BENAR! (Rotasi 90° CW)
+          UltraFig.uf19Piece([[0,0],[0,1],[0,2],[1,1],[1,2],[2,2]]), // D: Kaki bergeser ke sudut
+          UltraFig.uf19Piece([[0,0],[0,1],[1,0],[1,1],[1,2],[2,2]])  // E: Bentuk tidak kongruen
+        ],
+        options: ['Kepingan A (Hasil cermin)', 'Kepingan B (5 petak)', 'Kepingan C (Rotasi 90° CW)', 'Kepingan D', 'Kepingan E'],
+        answer: 2,
+        explanation: 'Rongga putih (dalam kotak 3×3) tersusun dari 6 petak: {(0,0), (0,1), (0,2), (1,1), (1,2), (2,1)}.\n• Kepingan B hanya berisi 5 petak.\n• Kepingan D & E menempatkan tonjolan kaki di sudut luar, bukan di posisi tengah.\n• Kepingan A adalah hasil PENCERMINAN kiri-kanan (ilegal).\n• Kepingan C merupakan hasil rotasi tepat 90° searah jarum jam dari rongga (terbukti bila C diputar 90° berlawanan jarum jam kembali persis ke rongga putih!). Jawaban: C.'
+      },
+      {
+        id: 'uh-fig-20', subcat: 'Figural', cluster: 'spatial-3d', aspect: 'Komposisi Cermin Diagonal + Rotasi', level: 'ULTRA HOTS',
+        question: 'Gambar awal di bawah dicerminkan terhadap garis diagonal utama ( \\ ), kemudian hasil bayangannya diputar 90° searah jarum jam. Manakah konfigurasi akhir yang tepat?',
+        hint: 'Pada cermin diagonal ( \\ ): pojok TL dan BR diam di tempat, sedangkan TR dan BL bertukar! Setelah itu geser semua pojok 1 langkah searah jarum jam (TL→TR→BR→BL).',
+        promptVisual: () => UltraFig.uf20Prompt(),
+        optionVisuals: [
+          UltraFig.uf20Cell(225, 'TL', 'BL', 'TR'), // A: Hanya tahap 1 (cermin diagonal)
+          UltraFig.uf20Cell(135, 'TR', 'BR', 'TL'), // B: Hanya tahap 2 (rotasi 90° CW)
+          UltraFig.uf20Cell(315, 'TR', 'BR', 'TL'), // C: Panah benar, posisi kotak/wajik salah
+          UltraFig.uf20Cell(315, 'TR', 'TL', 'BR'), // D: BENAR!
+          UltraFig.uf20Cell(135, 'TR', 'TL', 'BR')  // E: Simbol benar, panah terbalik 180°
+        ],
+        options: ['Hanya cermin diagonal', 'Hanya rotasi 90° CW', 'Panah 315°, simbol belum dicerminkan', 'Panah 315°, ungu TR, hitam TL, wajik BR', 'Panah 135°, simbol benar'],
+        answer: 3,
+        explanation: 'Lacak satu per satu (Awal: Panah 45° kanan-atas, Ungu=TL, Hitam=TR, Wajik=BL):\n1. Cermin Diagonal ( \\ ) (menukar sumbu x ↔ y):\n   • Ungu TL → tetap TL\n   • Hitam TR ↔ Wajik BL → Hitam=BL, Wajik=TR\n   • Panah 45° (kanan-atas) → 225° (kiri-bawah)\n2. Rotasi 90° Searah Jarum Jam (TL→TR→BR→BL):\n   • Ungu TL → TR\n   • Hitam BL → TL\n   • Wajik TR → BR\n   • Panah 225° + 90° = 315° (kiri-atas).\nMaka hasil akhir tepat adalah D.'
+      },
+
+      // ===================== 5 SOAL NUMERIK HOTS =====================
+      {
+        id: 'uh-num-01', subcat: 'Numerik', aspect: 'Deret Campuran HOTS', level: 'HOTS',
+        question: 'Tentukan bilangan selanjutnya pada deret berikut:\n1, 3, 10, 29, 74, ...',
+        hint: 'Coba kalikan setiap suku dengan 2, lalu perhatikan selisih hasilnya terhadap suku berikutnya (1, 4, 9, 16, ...)!',
+        options: ['148', '163', '173', '179', '184'],
+        answer: 2,
+        explanation: 'Pola campuran kali dan bilangan kuadrat: U(n+1) = 2 × U(n) + n².\n• 1 × 2 + 1² = 3\n• 3 × 2 + 2² = 10\n• 10 × 2 + 3² = 29\n• 29 × 2 + 4² = 74\n• Suku ke-6: 74 × 2 + 5² = 148 + 25 = 173.'
+      },
+      {
+        id: 'uh-num-02', subcat: 'Numerik', aspect: 'Perbandingan Kuantitatif (Aljabar)', level: 'ULTRA HOTS',
+        question: 'Diketahui x² = 25 dan y³ = −125.\nJika P = x + y dan Q = 0, hubungan yang paling tepat antara P dan Q adalah...',
+        hint: 'Hati-hati! Persamaan x² = 25 memiliki DUA akar bilangan riil (positif dan negatif), sedangkan y³ = −125 hanya memiliki satu akar riil.',
+        options: [
+          'P > Q',
+          'P < Q',
+          'P = Q',
+          'P = 2Q',
+          'Hubungan P dan Q tidak dapat ditentukan'
+        ],
+        answer: 4,
+        explanation: 'Selesaikan masing-masing persamaan secara teliti:\n• Dari y³ = −125 → nilai tunggal y = −5.\n• Dari x² = 25 → x = +5 ATAU x = −5.\n\nUji kedua kemungkinan nilai P = x + y:\n1. Jika x = +5 → P = 5 + (−5) = 0 (berarti P = Q).\n2. Jika x = −5 → P = −5 + (−5) = −10 (berarti P < Q).\nKarena menghasilkan dua relasi berbeda, maka hubungan P dan Q tidak dapat ditentukan (E).'
+      },
+      {
+        id: 'uh-num-03', subcat: 'Numerik', aspect: 'Kerja Tim Parsial', level: 'HOTS',
+        question: 'Andi mampu menyelesaikan suatu proyek dalam 12 hari, Budi dalam 18 hari, dan Citra dalam 36 hari. Ketiganya bekerja bersama selama 3 hari pertama. Setelah itu, Andi mengundurkan diri sehingga sisanya dikerjakan oleh Budi dan Citra berdua. Berapa HARI TAMBAHAN yang dibutuhkan Budi dan Citra untuk menuntaskan sisa proyek?',
+        hint: 'Gunakan KPK(12, 18, 36) = 36 unit sebagai total beban kerja agar bebas dari pecahan!',
+        options: ['4 hari', '5 hari', '6 hari', '8 hari', '9 hari'],
+        answer: 2,
+        explanation: 'Misalkan total proyek = KPK(12, 18, 36) = 36 unit kerja.\n• Laju kerja: Andi = 36/12 = 3 unit/hari, Budi = 36/18 = 2 unit/hari, Citra = 36/36 = 1 unit/hari.\n• 3 hari pertama bersama = 3 × (3 + 2 + 1) = 18 unit selesai.\n• Sisa proyek = 36 − 18 = 18 unit.\n• Laju Budi + Citra = 2 + 1 = 3 unit/hari.\n• Hari tambahan = 18 / 3 = 6 hari. (Hati-hati jebakan 9 hari yang merupakan total durasi proyek!).'
+      },
+      {
+        id: 'uh-num-04', subcat: 'Numerik', aspect: 'Aritmetika Sosial Bertingkat', level: 'HOTS',
+        question: 'Seorang pedagang menetapkan harga label sebesar 25% di atas harga beli. Saat promosi, pelanggan umum mendapat diskon 20% dari harga label, sedangkan pelanggan anggota mendapat diskon tambahan 10% dari harga setelah diskon pertama. Jika harga beli barang Rp200.000, berapakah persentase RUGI pedagang saat menjual ke pelanggan anggota?',
+        hint: 'Kalikan berurutan: 1,25 × 0,80 × 0,90 untuk mengetahui rasio harga jual akhir terhadap harga beli!',
+        options: ['5%', '8%', '10%', '12%', '15%'],
+        answer: 2,
+        explanation: 'Hitung bertahap:\n• Harga label = 125% × Rp200.000 = Rp250.000.\n• Setelah diskon 20% = 80% × Rp250.000 = Rp200.000 (impas).\n• Diskon tambahan 10% = 90% × Rp200.000 = Rp180.000.\n• Kerugian = Rp200.000 − Rp180.000 = Rp20.000 → 20.000 / 200.000 = 10%.'
+      },
+      {
+        id: 'uh-num-05', subcat: 'Numerik', aspect: 'Peluang Komplemen', level: 'HOTS',
+        question: 'Di dalam sebuah kotak terdapat 4 bola ungu, 3 bola kuning, dan 3 bola hitam. Dua bola diambil sekaligus secara acak tanpa pengembalian. Berapakah peluang terambilnya MINIMAL SATU bola ungu?',
+        hint: 'Gunakan aturan komplemen: P(minimal 1 ungu) = 1 − P(keduanya bukan ungu)!',
+        options: ['1/3', '2/5', '3/5', '2/3', '7/10'],
+        answer: 3,
+        explanation: 'Total bola = 4 + 3 + 3 = 10; bola bukan ungu = 6.\n• Total cara mengambil 2 bola = C(10, 2) = (10 × 9) / 2 = 45.\n• Cara mengambil 2 bola BUKAN ungu = C(6, 2) = (6 × 5) / 2 = 15.\n• P(tidak ada ungu) = 15 / 45 = 1/3.\n• P(minimal 1 ungu) = 1 − 1/3 = 2/3.'
+      },
+
+      // ===================== 5 SOAL VERBAL HOTS =====================
+      {
+        id: 'uh-ver-01', subcat: 'Verbal', aspect: 'Silogisme (De Morgan Berlapis)', level: 'ULTRA HOTS',
+        question: 'Perhatikan premis berikut:\n• Jika server pusat kelebihan beban, maka layanan pendaftaran melambat atau sistem otentikasi gagal.\n• Jika sistem otentikasi gagal, maka tim keamanan mengirim notifikasi darurat.\n• Saat ini layanan pendaftaran tidak melambat dan tim keamanan tidak mengirim notifikasi darurat.\nKesimpulan yang PASTI sah adalah...',
+        hint: 'Gunakan Modus Tollens pada premis ke-2 dulu, lalu gabungkan hasilnya dengan hukum De Morgan untuk meniadakan premis ke-1!',
+        options: [
+          'Server pusat sedang kelebihan beban tetapi sistem stabil.',
+          'Sistem otentikasi gagal tanpa memicu notifikasi darurat.',
+          'Server pusat tidak mengalami kelebihan beban.',
+          'Layanan pendaftaran akan segera melambat.',
+          'Tidak dapat ditarik kesimpulan yang pasti.'
+        ],
+        answer: 2,
+        explanation: 'Ubah ke logika simbolik (P = beban berlebih, Q = layanan melambat, R = otentikasi gagal, S = notifikasi darurat):\n1. Premis: P → (Q ∨ R) dan R → S.\n2. Fakta: ~Q ∧ ~S.\n3. Dari ~S dan R → S (Modus Tollens) diperoleh ~R.\n4. Gabungkan ~Q dan ~R menjadi (~Q ∧ ~R) ≡ ~(Q ∨ R) [De Morgan].\n5. Dari P → (Q ∨ R) dan ~(Q ∨ R) (Modus Tollens) diperoleh ~P: Server pusat tidak mengalami kelebihan beban (C).'
+      },
+      {
+        id: 'uh-ver-02', subcat: 'Verbal', aspect: 'Teka-teki Jujur & Bohong', level: 'ULTRA HOTS',
+        question: 'Di antara Arman, Bima, dan Candra, tepat SATU orang selalu berkata jujur dan DUA orang lainnya selalu berbohong:\n• Arman: "Bima adalah orang yang selalu berbohong."\n• Bima: "Candra adalah orang yang selalu jujur."\n• Candra: "Arman dan Bima keduanya selalu berbohong."\nSiapakah SATU-SATUNYA orang yang selalu berkata jujur?',
+        hint: 'Uji ketiga skenario satu per satu: hanya satu pilihan yang tidak menghasilkan kontradiksi logis pada seluruh pernyataan!',
+        options: ['Arman', 'Bima', 'Candra', 'Arman dan Bima', 'Pernyataan saling bertentangan'],
+        answer: 0,
+        explanation: 'Uji konsistensi ketiga kandidat:\n• Jika Bima jujur → pernyataan Bima benar, maka Candra juga jujur (kontradiksi, karena hanya 1 yang jujur).\n• Jika Candra jujur → pernyataan Candra benar (Arman & Bima bohong). Namun jika Bima bohong, maka pernyataan Arman ("Bima bohong") ikut BENAR (kontradiksi!).\n• Jika Arman jujur → Bima bohong (✅), pernyataan Bima ("Candra jujur") bernilai salah sehingga Candra bohong (✅), dan pernyataan Candra ("Arman & Bima keduanya bohong") bernilai salah karena Arman jujur (✅).\nSeluruh syarat konsisten hanya jika Arman satu-satunya yang jujur (A).'
+      },
+      {
+        id: 'uh-ver-03', subcat: 'Verbal', aspect: 'Penjadwalan Analitis Ketat', level: 'ULTRA HOTS',
+        question: 'Lima presenter (K, L, M, N, O) tampil berurutan pada slot ke-1 sampai ke-5:\n• K tampil tepat satu slot sebelum N (berurutan K–N).\n• L tidak tampil di slot ke-1 maupun ke-5.\n• M tampil setelah N.\n• O tidak tampil bersebelahan dengan M.\n• L tampil sebelum K.\nSiapakah yang tampil pada urutan ke-3?',
+        hint: 'Gabungkan syarat L tampil sebelum K, blok K–N harus utuh, serta M sesudah N—berapa banyak posisi tersisa untuk L?',
+        options: ['K', 'L', 'M', 'N', 'O'],
+        answer: 0,
+        explanation: 'Susun slot 1–5 berdasarkan syarat:\n• Karena L ≠ 1 dan L tampil sebelum K, serta blok (K–N) harus diikuti M setelahnya, maka paling awal L=2, K=3, N=4, dan M=5.\n• Satu-satunya slot tersisa untuk O adalah slot ke-1.\n• Verifikasi seluruh syarat pada urutan [1:O, 2:L, 3:K, 4:N, 5:M]:\n  - K(3) tepat sebelum N(4) ✅\n  - L(2) bukan 1 atau 5 ✅\n  - M(5) setelah N(4) ✅\n  - O(1) tidak bersebelahan dengan M(5) ✅\n  - L(2) sebelum K(3) ✅\nMaka urutan ke-3 adalah K (pilihan A).'
+      },
+      {
+        id: 'uh-ver-04', subcat: 'Verbal', aspect: 'Silogisme (Kuantor Negatif)', level: 'HOTS',
+        question: 'Perhatikan pernyataan berikut:\n• Tidak ada pejabat publik yang bebas dari kewajiban melaporkan harta kekayaan.\n• Sebagian peserta forum adalah individu yang bebas dari kewajiban melaporkan harta kekayaan.\nKesimpulan yang paling tepat adalah...',
+        hint: 'Gunakan pola Festino (EIO-2): semua anggota A tidak memiliki sifat B, tetapi sebagian C memiliki sifat B → maka sebagian C pasti bukan A.',
+        options: [
+          'Semua peserta forum adalah pejabat publik.',
+          'Sebagian pejabat publik bukan peserta forum.',
+          'Sebagian peserta forum bukan pejabat publik.',
+          'Tidak ada peserta forum yang merupakan pejabat publik.',
+          'Semua individu yang melaporkan harta kekayaan adalah peserta forum.'
+        ],
+        answer: 2,
+        explanation: 'Himpunan "pejabat publik" sepenuhnya berada di luar himpunan "bebas wajib lapor". Karena sebagian peserta forum berada di dalam himpunan "bebas wajib lapor", maka sebagian peserta forum tersebut mutlak BUKAN pejabat publik (C).'
+      },
+      {
+        id: 'uh-ver-05', subcat: 'Verbal', aspect: 'Analogi Kalimat Konseptual', level: 'HOTS',
+        question: 'Cermati kalimat acuan berikut:\n"Kompas membantu navigator menentukan arah saat jarak pandang terbatas."\nKalimat dengan pola hubungan konseptual yang paling setara adalah...',
+        hint: 'Identifikasi struktur: [Alat bantu spesifik] membantu [Profesi] [melakukan fungsi utama] saat [kondisi hambatan lingkungan relevan].',
+        options: [
+          'Kamera membantu fotografer menjual foto di pameran tahunan.',
+          'Sonar membantu kapten kapal selam mendeteksi rintangan saat berada di perairan gelap tanpa cahaya.',
+          'Buku membantu pelajar menyimpan catatan di dalam rak perpustakaan.',
+          'Kalkulator membantu kasir membersihkan meja transaksi setiap sore.',
+          'Peta membantu wisatawan memilih penginapan murah di pusat kota.'
+        ],
+        answer: 1,
+        explanation: 'Pola relasi acuan: [Alat navigasi/indera bantu] membantu [Profesi] [fungsi vital] saat [kondisi hambatan penglihatan/lingkungan]. Hanya pilihan B (Sonar → kapten kapal selam → mendeteksi rintangan → perairan gelap tanpa cahaya) yang identik secara struktur dan makna.'
+      }
+    ];
+
+    /* =======================================================================
+       4. KONFIGURASI PAKET ULTRA-HOTS & STANDAR PASSING GRADE TIU
+       ======================================================================= */
+    const TIU_OFFICIAL_MAX = 175;
+    const TIU_OFFICIAL_PG = 80;
+    const MAX_SURVIVAL_LIVES = 3;
+
+    const PACKAGES = {
+      'ultra-figural-20': {
+        id: 'ultra-figural-20',
+        name: 'Maraton 20 Figural Ultra-HOTS',
+        shortName: '20 Figural Ultra-HOTS',
+        durationSec: 20 * 60,
+        getQuestions: () => QUESTION_BANK.filter(q => q.subcat === 'Figural')
+      },
+      'survival-figural': {
+        id: 'survival-figural',
+        name: 'Tantangan Survival Figural (3 Nyawa)',
+        shortName: 'Survival Figural 3♥',
+        durationSec: 10 * 60,
+        getQuestions: () => shuffleArray(QUESTION_BANK.filter(q => q.subcat === 'Figural')).slice(0, 12)
+      },
+      'tiu-ultra-30': {
+        id: 'tiu-ultra-30',
+        name: 'Simulasi TIU Ultra-HOTS Penuh (30 Soal)',
+        shortName: 'Simulasi TIU 30 Soal',
+        durationSec: 30 * 60,
+        getQuestions: () => [
+          ...QUESTION_BANK.filter(q => q.subcat === 'Figural'),
+          ...QUESTION_BANK.filter(q => q.subcat === 'Numerik'),
+          ...QUESTION_BANK.filter(q => q.subcat === 'Verbal')
+        ]
+      },
+      'drill-matrix-serial': {
+        id: 'drill-matrix-serial',
+        name: 'Drilling Matriks 3×3 & Serial Majemuk (8 Soal)',
+        shortName: 'Matriks & Serial',
+        durationSec: 9 * 60,
+        getQuestions: () => QUESTION_BANK.filter(q => q.cluster === 'matrix-serial')
+      },
+      'drill-spatial-3d': {
+        id: 'drill-spatial-3d',
+        name: 'Drilling Spasial 3D, Proyeksi & Lipatan (6 Soal)',
+        shortName: 'Spasial 3D & Puzzle',
+        durationSec: 8 * 60,
+        getQuestions: () => QUESTION_BANK.filter(q => q.cluster === 'spatial-3d')
+      },
+      'drill-num-ver': {
+        id: 'drill-num-ver',
+        name: 'Drilling Numerik & Verbal Ekstrem (10 Soal)',
+        shortName: 'Numerik & Verbal',
+        durationSec: 12 * 60,
+        getQuestions: () => QUESTION_BANK.filter(q => q.subcat === 'Numerik' || q.subcat === 'Verbal')
+      }
+    };
+
+    /* =======================================================================
+       5. STATE & LOCALSTORAGE (Namespace khusus Lab Ultra-HOTS)
+       ======================================================================= */
+    const STORAGE_KEYS = {
+      ACTIVE_SESSION: 'tiu_ultra_hots_active_v1',
+      HISTORY: 'tiu_ultra_hots_history_v1',
+      USER_NAME: 'tiu_ultra_hots_username_v1'
+    };
+
+    const state = {
+      view: 'home',
+      packageId: null,
+      mode: 'exam',            // 'exam' | 'practice' | 'survival'
+      questions: [],
+      answers: {},
+      locked: {},              // Khusus mode Survival (jawaban terkunci permanen)
+      flagged: {},
+      hintRevealed: {},
+      timeSpentPerQ: {},
+      lives: MAX_SURVIVAL_LIVES,
+      survivalGameOver: false,
+      survivalEnding: false,
+      currentIndex: 0,
+      remainingSec: 0,
+      totalDurationSec: 0,
+      startedAt: null,
+      timerInterval: null,
+      lastResult: null,
+      reviewFilter: 'ALL'
+    };
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatTime(totalSeconds) {
+      const sec = Math.max(0, Math.floor(totalSeconds));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatDurationHuman(totalSeconds) {
+      const sec = Math.max(1, Math.floor(totalSeconds));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return m === 0 ? `${s} detik` : `${m} mnt ${s} dtk`;
+    }
+
+    function formatDateIndo(isoString) {
+      try {
+        return new Date(isoString).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      } catch {
+        return 'Hari ini';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    /* =======================================================================
+       6. TOAST, CUSTOM MODAL & ZOOM INSPEKSI DIAGRAM
+       ======================================================================= */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-obsidian-900 text-white border-violet-500/40',
+        success: 'bg-emerald-700 text-white border-emerald-500',
+        warning: 'bg-amber-600 text-white border-amber-400',
+        error: 'bg-rose-700 text-white border-rose-500'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-semibold transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3100);
+    }
+
+    let modalCallback = null;
+    function openModal({ title, message, confirmText = 'Ya, Lanjutkan', cancelText = 'Batal', danger = false, onConfirm }) {
+      const modal = document.getElementById('custom-modal');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      const iconWrap = document.getElementById('modal-icon-wrap');
+      confirmBtn.textContent = confirmText;
+      document.getElementById('modal-cancel-btn').textContent = cancelText;
+
+      if (danger) {
+        confirmBtn.className = 'px-4 py-2.5 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-colors';
+        iconWrap.className = 'w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0';
+      } else {
+        confirmBtn.className = 'px-4 py-2.5 text-sm font-bold text-white bg-violet-600 hover:bg-violet-700 rounded-xl transition-colors';
+        iconWrap.className = 'w-10 h-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center shrink-0';
+      }
+      modalCallback = onConfirm;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('custom-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      modalCallback = null;
+    }
+
+    document.getElementById('modal-cancel-btn').addEventListener('click', closeModal);
+    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+      const cb = modalCallback;
+      closeModal();
+      if (typeof cb === 'function') cb();
+    });
+
+    function scaleSvgMarkup(html, factor = 1.5) {
+      return String(html).replace(/width="(\d+)" height="(\d+)"/g, (_, w, h) => {
+        return `width="${Math.round(Number(w) * factor)}" height="${Math.round(Number(h) * factor)}"`;
+      });
+    }
+
+    function openZoomCurrent() {
+      const q = state.questions[state.currentIndex];
+      if (!q) return;
+      const hasPrompt = typeof q.promptVisual === 'function';
+      const hasOpts = Array.isArray(q.optionVisuals) && q.optionVisuals.length === 5;
+      if (!hasPrompt && !hasOpts) return;
+
+      document.getElementById('zoom-modal-title').textContent = `Soal #${state.currentIndex + 1} — ${q.aspect}`;
+      const body = document.getElementById('zoom-modal-body');
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      let content = '<div class="w-full flex flex-col items-center gap-6">';
+      if (hasPrompt) {
+        content += `<div class="flex flex-col items-center gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Diagram Soal</span>
+          <div class="flex justify-center overflow-x-auto max-w-full p-2">${scaleSvgMarkup(q.promptVisual(), 1.45)}</div>
+        </div>`;
+      }
+      if (hasOpts) {
+        content += `<div class="w-full">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 text-center mb-3">Inspeksi Opsi A–E</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 justify-items-center">
+            ${q.optionVisuals.map((svgStr, idx) => `
+              <div class="p-3 rounded-2xl bg-white border border-slate-200 flex flex-col items-center gap-1.5">
+                <span class="text-xs font-black text-violet-700">${letters[idx]}</span>
+                ${scaleSvgMarkup(svgStr, 1.45)}
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+      }
+      content += '</div>';
+      body.innerHTML = content;
+
+      const zm = document.getElementById('zoom-modal');
+      zm.classList.remove('hidden');
+      zm.classList.add('flex');
+    }
+
+    function closeZoomModal() {
+      const zm = document.getElementById('zoom-modal');
+      zm.classList.add('hidden');
+      zm.classList.remove('flex');
+    }
+
+    /* =======================================================================
+       7. NAVIGASI & PENYIMPANAN SESI OTOMATIS
+       ======================================================================= */
+    function switchView(name) {
+      state.view = name;
+      document.getElementById('view-home').classList.toggle('hidden', name !== 'home');
+      document.getElementById('view-exam').classList.toggle('hidden', name !== 'exam');
+      document.getElementById('view-exam').classList.toggle('flex', name === 'exam');
+      document.getElementById('view-result').classList.toggle('hidden', name !== 'result');
+      document.getElementById('nav-start-btn').classList.toggle('hidden', name === 'exam');
+      document.getElementById('landing-nav').classList.toggle('md:flex', name === 'home');
+      document.getElementById('landing-nav').classList.toggle('hidden', name !== 'home');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateHome(scrollId = null) {
+      if (state.view === 'exam') {
+        confirmExitExam();
+        return;
+      }
+      stopTimer();
+      switchView('home');
+      renderHomeDashboard();
+      if (scrollId) {
+        setTimeout(() => {
+          const el = document.getElementById(scrollId);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }, 80);
+      }
+    }
+
+    function saveActiveSession() {
+      if (state.view !== 'exam' || !state.packageId || state.survivalEnding) return;
+      try {
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify({
+          packageId: state.packageId,
+          mode: state.mode,
+          questionIds: state.questions.map(q => q.id),
+          answers: state.answers,
+          locked: state.locked,
+          flagged: state.flagged,
+          hintRevealed: state.hintRevealed,
+          timeSpentPerQ: state.timeSpentPerQ,
+          lives: state.lives,
+          currentIndex: state.currentIndex,
+          remainingSec: state.remainingSec,
+          totalDurationSec: state.totalDurationSec,
+          startedAt: state.startedAt
+        }));
+      } catch (e) {
+        console.warn('Gagal simpan sesi:', e);
+      }
+    }
+
+    function getSavedSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.ACTIVE_SESSION);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        return (data && data.packageId && Array.isArray(data.questionIds)) ? data : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function clearSavedSession() {
+      try { localStorage.removeItem(STORAGE_KEYS.ACTIVE_SESSION); } catch {}
+    }
+
+    function discardSavedSession() {
+      clearSavedSession();
+      renderHomeDashboard();
+      showToast('Sesi tersimpan telah dihapus.', 'info');
+    }
+
+    function resumeSavedSession() {
+      const saved = getSavedSession();
+      if (!saved || !PACKAGES[saved.packageId]) {
+        clearSavedSession();
+        renderHomeDashboard();
+        return;
+      }
+      const qMap = new Map(QUESTION_BANK.map(q => [q.id, q]));
+      const restored = saved.questionIds.map(id => qMap.get(id)).filter(Boolean);
+      if (!restored.length) { clearSavedSession(); return; }
+
+      state.packageId = saved.packageId;
+      state.mode = saved.mode || 'exam';
+      state.questions = restored;
+      state.answers = saved.answers || {};
+      state.locked = saved.locked || {};
+      state.flagged = saved.flagged || {};
+      state.hintRevealed = saved.hintRevealed || {};
+      state.timeSpentPerQ = saved.timeSpentPerQ || {};
+      state.lives = typeof saved.lives === 'number' ? saved.lives : MAX_SURVIVAL_LIVES;
+      state.survivalGameOver = false;
+      state.survivalEnding = false;
+      state.currentIndex = Math.min(saved.currentIndex || 0, restored.length - 1);
+      state.remainingSec = saved.remainingSec ?? PACKAGES[saved.packageId].durationSec;
+      state.totalDurationSec = saved.totalDurationSec ?? PACKAGES[saved.packageId].durationSec;
+      state.startedAt = saved.startedAt || Date.now();
+
+      launchExamUI();
+      showToast('Sesi sebelumnya berhasil dilanjutkan!', 'success');
+    }
+
+    /* =======================================================================
+       8. ENGINE SIMULASI, SURVIVAL 3 NYAWA & RENDER VISUAL
+       ======================================================================= */
+    function startSession(packageId, mode = 'exam') {
+      const pkg = PACKAGES[packageId];
+      if (!pkg) return;
+
+      const existing = getSavedSession();
+      if (existing) {
+        openModal({
+          title: 'Mulai Sesi Baru?',
+          message: `Anda masih memiliki sesi "${PACKAGES[existing.packageId]?.shortName || 'TIU Ultra HOTS'}" yang belum selesai. Memulai baru akan mengganti progres sementara tersebut.`,
+          confirmText: 'Mulai Baru',
+          onConfirm: () => initNewSession(pkg, mode)
+        });
+      } else {
+        initNewSession(pkg, mode);
+      }
+    }
+
+    function initNewSession(pkg, mode) {
+      clearSavedSession();
+      state.packageId = pkg.id;
+      state.mode = mode;
+      state.questions = pkg.getQuestions();
+      state.answers = {};
+      state.locked = {};
+      state.flagged = {};
+      state.hintRevealed = {};
+      state.timeSpentPerQ = {};
+      state.lives = MAX_SURVIVAL_LIVES;
+      state.survivalGameOver = false;
+      state.survivalEnding = false;
+      state.currentIndex = 0;
+      state.remainingSec = pkg.durationSec;
+      state.totalDurationSec = pkg.durationSec;
+      state.startedAt = Date.now();
+      launchExamUI();
+    }
+
+    function updateLivesHUD() {
+      const box = document.getElementById('survival-lives-box');
+      if (state.mode === 'survival') {
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+        const filled = '♥'.repeat(Math.max(0, state.lives));
+        const empty = '♡'.repeat(Math.max(0, MAX_SURVIVAL_LIVES - state.lives));
+        document.getElementById('survival-hearts').textContent = filled + empty;
+      } else {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }
+    }
+
+    function launchExamUI() {
+      const pkg = PACKAGES[state.packageId];
+      document.getElementById('exam-title').textContent = pkg.name;
+
+      const modeLabels = {
+        practice: 'Mode Belajar + Hint',
+        exam: 'Mode Ujian CAT',
+        survival: 'SURVIVAL (3 Nyawa)'
+      };
+      document.getElementById('exam-mode-badge').textContent = modeLabels[state.mode] || 'Mode Ujian';
+      updateLivesHUD();
+
+      const timerBox = document.getElementById('exam-timer-box');
+      if (state.mode === 'practice') {
+        timerBox.classList.add('hidden');
+      } else {
+        timerBox.classList.remove('hidden');
+        document.getElementById('exam-timer').textContent = formatTime(state.remainingSec);
+      }
+
+      switchView('exam');
+      renderCurrentQuestion();
+      renderNavGrid();
+      startTimer();
+      saveActiveSession();
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timerInterval = setInterval(() => {
+        if (state.survivalEnding) return;
+        const curQ = state.questions[state.currentIndex];
+        if (curQ) {
+          state.timeSpentPerQ[curQ.id] = (state.timeSpentPerQ[curQ.id] || 0) + 1;
+          const swEl = document.getElementById('q-stopwatch');
+          if (swEl) swEl.textContent = formatTime(state.timeSpentPerQ[curQ.id]);
+        }
+
+        if (state.mode === 'exam' || state.mode === 'survival') {
+          state.remainingSec--;
+          const timerEl = document.getElementById('exam-timer');
+          timerEl.textContent = formatTime(state.remainingSec);
+
+          if (state.remainingSec <= 120) {
+            timerEl.classList.add('text-rose-400');
+            timerEl.classList.remove('text-amber-300');
+          } else {
+            timerEl.classList.remove('text-rose-400');
+            timerEl.classList.add('text-amber-300');
+          }
+
+          if (state.remainingSec % 5 === 0) saveActiveSession();
+
+          if (state.remainingSec <= 0) {
+            stopTimer();
+            showToast('Waktu habis! Jawaban Anda otomatis dinilai.', 'warning');
+            finishExam(false);
+          }
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function renderCurrentQuestion() {
+      const q = state.questions[state.currentIndex];
+      if (!q) return;
+
+      const total = state.questions.length;
+      const answeredCount = Object.keys(state.answers).length;
+      document.getElementById('exam-progress-text').textContent = `Terjawab ${answeredCount} / ${total}`;
+      document.getElementById('q-stopwatch').textContent = formatTime(state.timeSpentPerQ[q.id] || 0);
+      updateLivesHUD();
+
+      // Meta badges
+      document.getElementById('q-number-badge').textContent = `Soal #${state.currentIndex + 1} / ${total}`;
+      const subBadge = document.getElementById('q-subcat-badge');
+      subBadge.textContent = q.subcat;
+      const subColors = {
+        Figural: 'bg-violet-50 text-violet-700 border-violet-200',
+        Numerik: 'bg-amber-50 text-amber-800 border-amber-200',
+        Verbal: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      };
+      subBadge.className = `px-2.5 py-1 rounded-lg border text-xs font-bold ${subColors[q.subcat] || ''}`;
+      document.getElementById('q-aspect-badge').textContent = q.aspect;
+      document.getElementById('q-level-badge').textContent = q.level || 'ULTRA HOTS';
+
+      // Tombol Zoom (muncul jika soal memiliki visual)
+      const hasVisualPrompt = typeof q.promptVisual === 'function';
+      const hasVisualOptions = Array.isArray(q.optionVisuals) && q.optionVisuals.length === 5;
+      document.getElementById('q-zoom-btn').classList.toggle('hidden', !(hasVisualPrompt || hasVisualOptions));
+
+      // Tombol Hint (hanya Mode Belajar)
+      const hintBtn = document.getElementById('q-hint-btn');
+      const hintBox = document.getElementById('q-hint-box');
+      if (state.mode === 'practice' && q.hint) {
+        hintBtn.classList.remove('hidden');
+        if (state.hintRevealed[q.id]) {
+          document.getElementById('q-hint-text').textContent = q.hint;
+          hintBox.classList.remove('hidden');
+        } else {
+          hintBox.classList.add('hidden');
+        }
+      } else {
+        hintBtn.classList.add('hidden');
+        hintBox.classList.add('hidden');
+      }
+
+      // Tombol Ragu
+      const isFlagged = Boolean(state.flagged[q.id]);
+      const flagBtn = document.getElementById('q-flag-btn');
+      flagBtn.className = isFlagged
+        ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold bg-amber-100 border-amber-400 text-amber-950 transition-colors'
+        : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold bg-white border-slate-200 text-slate-600 hover:bg-amber-50 hover:border-amber-300 transition-colors';
+
+      // Teks & Visual Soal
+      document.getElementById('q-text').textContent = q.question;
+      const visualEl = document.getElementById('q-visual');
+      if (hasVisualPrompt) {
+        visualEl.innerHTML = q.promptVisual();
+        visualEl.classList.remove('hidden');
+      } else {
+        visualEl.innerHTML = '';
+        visualEl.classList.add('hidden');
+      }
+
+      // Render Opsi A–E
+      const optionsContainer = document.getElementById('q-options');
+      optionsContainer.innerHTML = '';
+      const selectedIdx = state.answers[q.id];
+      const isLocked = Boolean(state.locked[q.id]);
+      const showInstantFeedback = selectedIdx !== undefined && (state.mode === 'practice' || (state.mode === 'survival' && isLocked));
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      optionsContainer.className = hasVisualOptions
+        ? 'mt-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3'
+        : 'mt-6 space-y-3';
+
+      q.options.forEach((optText, idx) => {
+        const isSelected = selectedIdx === idx;
+        let stateClass = '';
+
+        if (showInstantFeedback) {
+          if (idx === q.answer) {
+            stateClass = 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-200';
+          } else if (isSelected) {
+            stateClass = 'bg-rose-50 border-rose-500 ring-2 ring-rose-100';
+          } else {
+            stateClass = 'bg-white border-slate-200 opacity-70';
+          }
+        } else if (isSelected) {
+          stateClass = 'bg-violet-50 border-violet-600 ring-2 ring-violet-200 shadow-sm';
+        } else {
+          stateClass = 'bg-white border-slate-200 hover:border-violet-400 hover:bg-slate-50';
+        }
+
+        const badgeClass = isSelected
+          ? 'bg-violet-600 text-white border-violet-600'
+          : 'bg-slate-100 text-slate-700 border-slate-200 group-hover:bg-violet-100 group-hover:text-violet-800';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = (state.mode === 'survival' && isLocked) || state.survivalEnding;
+        btn.onclick = () => selectOption(idx);
+
+        if (hasVisualOptions) {
+          btn.className = `p-3 rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-2.5 group ${btn.disabled ? 'cursor-default' : ''} ${stateClass}`;
+          btn.setAttribute('aria-label', `Pilihan ${letters[idx]}: ${optText}`);
+          btn.innerHTML = `
+            <span class="w-7 h-7 rounded-lg border text-xs font-extrabold flex items-center justify-center transition-colors ${badgeClass}">
+              ${letters[idx]}
+            </span>
+            <div class="pointer-events-none flex items-center justify-center">${q.optionVisuals[idx]}</div>
+          `;
+        } else {
+          btn.className = `w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition-all flex items-start gap-3.5 group ${btn.disabled ? 'cursor-default' : ''} ${stateClass}`;
+          btn.innerHTML = `
+            <span class="w-7 h-7 rounded-lg border text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 transition-colors ${badgeClass}">
+              ${letters[idx]}
+            </span>
+            <span class="text-sm sm:text-[15px] text-slate-800 leading-relaxed flex-1">${escapeHtml(optText)}</span>
+          `;
+        }
+        optionsContainer.appendChild(btn);
+      });
+
+      // Tombol kosongkan jawaban disembunyikan pada mode Survival jika terkunci
+      const clearBtn = document.getElementById('btn-clear-ans');
+      clearBtn.classList.toggle('hidden', state.mode === 'survival' && isLocked);
+
+      // Pembahasan langsung (Mode Belajar atau Survival terkunci)
+      const feedbackBox = document.getElementById('q-practice-feedback');
+      if (showInstantFeedback) {
+        const isCorrect = selectedIdx === q.answer;
+        document.getElementById('practice-feedback-title').textContent = isCorrect
+          ? `Tepat! (+5 Poin) • Kunci: ${letters[q.answer]}`
+          : `Salah! Kunci Jawaban: ${letters[q.answer]}${state.mode === 'survival' ? ` • Sisa Nyawa: ${Math.max(0, state.lives)}` : ''}`;
+        document.getElementById('practice-feedback-body').textContent = q.explanation;
+        feedbackBox.classList.remove('hidden');
+      } else {
+        feedbackBox.classList.add('hidden');
+      }
+
+      // Tombol Prev / Next
+      document.getElementById('btn-prev-q').disabled = state.currentIndex === 0;
+      const nextBtn = document.getElementById('btn-next-q');
+      if (state.currentIndex === total - 1) {
+        nextBtn.textContent = 'Selesai & Analisis →';
+        nextBtn.onclick = confirmFinishExam;
+      } else {
+        nextBtn.textContent = 'Selanjutnya →';
+        nextBtn.onclick = () => goToQuestion(state.currentIndex + 1);
+      }
+    }
+
+    function selectOption(idx) {
+      if (state.survivalEnding) return;
+      const q = state.questions[state.currentIndex];
+      if (!q) return;
+
+      if (state.mode === 'survival') {
+        if (state.locked[q.id]) return;
+        state.answers[q.id] = idx;
+        state.locked[q.id] = true;
+
+        if (idx === q.answer) {
+          showToast('Benar! Nyawa tetap aman.', 'success');
+        } else {
+          state.lives = Math.max(0, state.lives - 1);
+          if (state.lives <= 0) {
+            state.survivalEnding = true;
+            state.survivalGameOver = true;
+            stopTimer();
+            clearSavedSession();
+            renderCurrentQuestion();
+            renderNavGrid();
+            showToast('Game Over! 3 Nyawa Anda telah habis.', 'error');
+            setTimeout(() => finishExam(true), 1200);
+            return;
+          } else {
+            showToast(`Kurang tepat! Sisa nyawa: ${state.lives} dari ${MAX_SURVIVAL_LIVES}.`, 'warning');
+          }
+        }
+      } else {
+        state.answers[q.id] = idx;
+      }
+
+      renderCurrentQuestion();
+      renderNavGrid();
+      saveActiveSession();
+    }
+
+    function clearCurrentAnswer() {
+      const q = state.questions[state.currentIndex];
+      if (!q || (state.mode === 'survival' && state.locked[q.id])) return;
+      delete state.answers[q.id];
+      renderCurrentQuestion();
+      renderNavGrid();
+      saveActiveSession();
+    }
+
+    function toggleFlagCurrent() {
+      const q = state.questions[state.currentIndex];
+      if (!q) return;
+      if (state.flagged[q.id]) delete state.flagged[q.id];
+      else state.flagged[q.id] = true;
+      renderCurrentQuestion();
+      renderNavGrid();
+      saveActiveSession();
+    }
+
+    function toggleHintCurrent() {
+      const q = state.questions[state.currentIndex];
+      if (!q) return;
+      state.hintRevealed[q.id] = !state.hintRevealed[q.id];
+      renderCurrentQuestion();
+    }
+
+    function goToQuestion(idx) {
+      if (idx < 0 || idx >= state.questions.length || state.survivalEnding) return;
+      state.currentIndex = idx;
+      renderCurrentQuestion();
+      renderNavGrid();
+      saveActiveSession();
+      const drawer = document.getElementById('nav-sidebar-wrapper');
+      if (window.innerWidth < 1024 && !drawer.classList.contains('hidden')) {
+        drawer.classList.add('hidden');
+      }
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById('q-nav-grid');
+      grid.innerHTML = '';
+      let answered = 0, flagged = 0, empty = 0;
+
+      state.questions.forEach((q, idx) => {
+        const isCurrent = idx === state.currentIndex;
+        const ans = state.answers[q.id];
+        const isAns = ans !== undefined;
+        const isFlag = Boolean(state.flagged[q.id]);
+
+        if (isFlag) flagged++;
+        if (isAns) answered++; else empty++;
+
+        let cls = 'h-10 rounded-xl text-xs font-extrabold font-mono transition-all flex items-center justify-center ';
+        if (state.mode === 'survival' && state.locked[q.id]) {
+          cls += ans === q.answer
+            ? 'bg-emerald-600 text-white '
+            : 'bg-rose-600 text-white ';
+        } else if (isFlag) {
+          cls += 'bg-amber-400 text-amber-950 hover:bg-amber-500 ';
+        } else if (isAns) {
+          cls += 'bg-violet-600 text-white hover:bg-violet-700 ';
+        } else {
+          cls += 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 ';
+        }
+
+        if (isCurrent) cls += 'ring-2 ring-offset-2 ring-violet-600 scale-105 z-10';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = cls;
+        btn.textContent = idx + 1;
+        btn.onclick = () => goToQuestion(idx);
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('legend-answered').textContent = answered;
+      document.getElementById('legend-flagged').textContent = flagged;
+      document.getElementById('legend-unanswered').textContent = empty;
+    }
+
+    function toggleMobileNav() {
+      document.getElementById('nav-sidebar-wrapper').classList.toggle('hidden');
+    }
+
+    function confirmExitExam() {
+      if (state.survivalEnding) return;
+      openModal({
+        title: 'Keluar ke Beranda?',
+        message: 'Progres jawaban dan sisa waktu Anda tetap tersimpan otomatis di perangkat sehingga dapat dilanjutkan kapan saja.',
+        confirmText: 'Simpan & Keluar',
+        onConfirm: () => {
+          saveActiveSession();
+          stopTimer();
+          switchView('home');
+          renderHomeDashboard();
+          showToast('Progres disimpan sementara.', 'info');
+        }
+      });
+    }
+
+    function confirmFinishExam() {
+      if (state.survivalEnding) return;
+      const total = state.questions.length;
+      const ans = Object.keys(state.answers).length;
+      const unans = total - ans;
+      let msg = `Anda telah menjawab ${ans} dari ${total} soal.`;
+      if (unans > 0) msg += ` Masih ada ${unans} soal yang belum terjawab.`;
+      msg += ' Akhiri sesi dan lihat laporan analisis serta pembahasan?';
+
+      openModal({
+        title: 'Selesaikan Sesi Ultra-HOTS?',
+        message: msg,
+        confirmText: 'Nilai Sekarang',
+        onConfirm: () => finishExam(false)
+      });
+    }
+
+    /* =======================================================================
+       9. PENILAIAN, RIWAYAT & DIAGNOSIS POLA
+       ======================================================================= */
+    function finishExam(isGameOver = false) {
+      stopTimer();
+      clearSavedSession();
+      state.survivalEnding = false;
+
+      const elapsedSec = (state.mode === 'exam' || state.mode === 'survival')
+        ? Math.max(1, state.totalDurationSec - state.remainingSec)
+        : Math.max(1, Math.floor((Date.now() - (state.startedAt || Date.now())) / 1000));
+
+      const subcats = {};
+      const aspects = {};
+      let correctCount = 0;
+      let answeredCount = 0;
+
+      state.questions.forEach(q => {
+        if (!subcats[q.subcat]) subcats[q.subcat] = { name: q.subcat, correct: 0, total: 0 };
+        if (!aspects[q.aspect]) aspects[q.aspect] = { aspect: q.aspect, subcat: q.subcat, correct: 0, total: 0 };
+        subcats[q.subcat].total++;
+        aspects[q.aspect].total++;
+
+        const u = state.answers[q.id];
+        if (u !== undefined) {
+          answeredCount++;
+          if (u === q.answer) {
+            correctCount++;
+            subcats[q.subcat].correct++;
+            aspects[q.aspect].correct++;
+          }
+        }
+      });
+
+      const totalQ = state.questions.length;
+      const actualScore = correctCount * 5;
+      const actualMax = totalQ * 5;
+      const accuracyPct = Math.round((correctCount / totalQ) * 100);
+      const projectedTiu = Math.round((correctCount / totalQ) * TIU_OFFICIAL_MAX);
+      const passedPg = projectedTiu >= TIU_OFFICIAL_PG;
+      const avgSecPerQ = Math.round(elapsedSec / Math.max(1, answeredCount || totalQ));
+
+      const pkg = PACKAGES[state.packageId];
+      const resultObj = {
+        id: 'uh-' + Date.now(),
+        packageId: pkg.id,
+        packageName: pkg.name,
+        shortName: pkg.shortName,
+        mode: state.mode,
+        isGameOver,
+        livesLeft: state.mode === 'survival' ? state.lives : null,
+        date: new Date().toISOString(),
+        elapsedSec,
+        avgSecPerQ,
+        totalQ,
+        answeredCount,
+        correctCount,
+        actualScore,
+        actualMax,
+        accuracyPct,
+        projectedTiu,
+        passedPg,
+        subcats,
+        aspects: Object.values(aspects),
+        reviewItems: state.questions.map(q => ({
+          ...q,
+          userAnswer: state.answers[q.id],
+          spentSec: state.timeSpentPerQ[q.id] || 0
+        }))
+      };
+
+      state.lastResult = resultObj;
+      saveToHistory(resultObj);
+      renderResultView(resultObj);
+      switchView('result');
+    }
+
+    function saveToHistory(res) {
+      try {
+        const hist = getHistory();
+        hist.unshift({
+          id: res.id,
+          packageId: res.packageId,
+          packageName: res.packageName,
+          shortName: res.shortName,
+          mode: res.mode,
+          isGameOver: res.isGameOver,
+          livesLeft: res.livesLeft,
+          date: res.date,
+          elapsedSec: res.elapsedSec,
+          avgSecPerQ: res.avgSecPerQ,
+          correctCount: res.correctCount,
+          totalQ: res.totalQ,
+          accuracyPct: res.accuracyPct,
+          projectedTiu: res.projectedTiu,
+          passedPg: res.passedPg
+        });
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(hist.slice(0, 20)));
+      } catch (e) {
+        console.warn('Gagal simpan log:', e);
+      }
+    }
+
+    function getHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.HISTORY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function confirmClearHistory() {
+      openModal({
+        title: 'Bersihkan Log Performa?',
+        message: 'Seluruh catatan skor dan riwayat survival di perangkat ini akan dihapus permanen.',
+        confirmText: 'Hapus Log',
+        danger: true,
+        onConfirm: () => {
+          localStorage.removeItem(STORAGE_KEYS.HISTORY);
+          renderHomeDashboard();
+          showToast('Log performa telah dibersihkan.', 'info');
+        }
+      });
+    }
+
+    /* =======================================================================
+       10. RENDER HASIL, PEMBAHASAN VISUAL & KARTU PNG
+       ======================================================================= */
+    function renderResultView(res) {
+      document.getElementById('res-package-name').textContent = res.packageName;
+      document.getElementById('res-meta-info').textContent = `${formatDateIndo(res.date)} • Durasi: ${formatDurationHuman(res.elapsedSec)}${res.mode === 'survival' ? ` • Sisa Nyawa: ${res.livesLeft}/${MAX_SURVIVAL_LIVES}` : ''}`;
+      document.getElementById('res-projected-score').textContent = res.projectedTiu;
+      document.getElementById('res-correct-count').textContent = res.correctCount;
+      document.getElementById('res-total-q').textContent = `/ ${res.totalQ} Benar (${res.accuracyPct}%)`;
+      document.getElementById('res-actual-points').textContent = `Skor ${res.actualScore} / ${res.actualMax} poin`;
+      document.getElementById('res-avg-speed').textContent = res.avgSecPerQ;
+
+      const speedVerdict = document.getElementById('res-speed-verdict');
+      if (res.avgSecPerQ <= 50) {
+        speedVerdict.textContent = 'Tajam & Cepat (≤50 dtk)';
+        speedVerdict.className = 'text-[11px] font-bold text-emerald-700 mt-1.5';
+      } else if (res.avgSecPerQ <= 70) {
+        speedVerdict.textContent = 'Standar Ultra-HOTS';
+        speedVerdict.className = 'text-[11px] font-bold text-violet-700 mt-1.5';
+      } else {
+        speedVerdict.textContent = 'Perlu Latihan Tempo';
+        speedVerdict.className = 'text-[11px] font-bold text-amber-700 mt-1.5';
+      }
+
+      const statusBadge = document.getElementById('res-status-badge');
+      if (res.isGameOver) {
+        statusBadge.textContent = '✕ GAME OVER (0 NYAWA)';
+        statusBadge.className = 'px-4 py-2 rounded-2xl text-xs sm:text-sm font-black bg-rose-100 text-rose-800 border border-rose-200';
+      } else if (res.mode === 'survival' && res.livesLeft > 0) {
+        statusBadge.textContent = `★ SURVIVED (${res.livesLeft}♥ TERSISA)`;
+        statusBadge.className = 'px-4 py-2 rounded-2xl text-xs sm:text-sm font-black bg-amber-100 text-amber-900 border border-amber-300';
+      } else if (res.passedPg) {
+        statusBadge.textContent = res.projectedTiu >= 145 ? '★ ELITE ULTRA-HOTS' : '✓ LULUS PG TIU (80+)';
+        statusBadge.className = 'px-4 py-2 rounded-2xl text-xs sm:text-sm font-black bg-emerald-100 text-emerald-800 border border-emerald-200';
+      } else {
+        statusBadge.textContent = 'BELUM MEMENUHI PG 80';
+        statusBadge.className = 'px-4 py-2 rounded-2xl text-xs sm:text-sm font-black bg-rose-100 text-rose-800 border border-rose-200';
+      }
+
+      // Bar Passing Grade
+      const pgPct = Math.min(100, Math.round((res.projectedTiu / TIU_OFFICIAL_MAX) * 100));
+      document.getElementById('res-pg-pct').textContent = `${res.projectedTiu} / 175 (${pgPct}%)`;
+      const bar = document.getElementById('res-pg-bar');
+      bar.style.width = `${pgPct}%`;
+      bar.className = `h-full rounded-full transition-all duration-700 ${res.passedPg && !res.isGameOver ? 'bg-emerald-500' : 'bg-rose-500'}`;
+
+      // Subkategori
+      const subWrap = document.getElementById('res-subcat-breakdown');
+      subWrap.innerHTML = '';
+      ['Figural', 'Numerik', 'Verbal'].forEach(sc => {
+        const d = res.subcats[sc];
+        if (!d) return;
+        const pct = Math.round((d.correct / d.total) * 100);
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-2xl border border-slate-200 bg-white';
+        card.innerHTML = `
+          <div class="text-xs font-bold text-slate-500">${sc}</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span class="text-xl font-black font-mono text-slate-900">${d.correct}/${d.total}</span>
+            <span class="text-xs font-extrabold ${pct >= 70 ? 'text-emerald-700' : pct >= 50 ? 'text-amber-700' : 'text-rose-600'}">${pct}%</span>
+          </div>
+        `;
+        subWrap.appendChild(card);
+      });
+
+      // Diagnosis per pola
+      const aspWrap = document.getElementById('res-aspect-breakdown');
+      aspWrap.innerHTML = '';
+      res.aspects.sort((a, b) => (a.correct / a.total) - (b.correct / b.total)).forEach(a => {
+        const pct = Math.round((a.correct / a.total) * 100);
+        const pill = pct >= 80 ? 'bg-emerald-50 text-emerald-700' : pct >= 50 ? 'bg-amber-50 text-amber-800' : 'bg-rose-50 text-rose-700';
+        const row = document.createElement('div');
+        row.className = 'p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold uppercase text-slate-400">${a.subcat}</div>
+            <div class="text-sm font-bold text-slate-800 truncate">${escapeHtml(a.aspect)}</div>
+          </div>
+          <div class="shrink-0 text-right">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-black font-mono ${pill}">${pct}%</span>
+            <div class="text-[11px] text-slate-500 mt-0.5">${a.correct}/${a.total}</div>
+          </div>
+        `;
+        aspWrap.appendChild(row);
+      });
+
+      document.getElementById('share-name-input').value = localStorage.getItem(STORAGE_KEYS.USER_NAME) || '';
+      updateShareCardPreview();
+
+      state.reviewFilter = 'ALL';
+      setReviewFilter('ALL');
+    }
+
+    function setReviewFilter(filterKey) {
+      state.reviewFilter = filterKey;
+      document.querySelectorAll('.review-filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === filterKey;
+        btn.className = active
+          ? 'review-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-obsidian-950 text-white transition-colors'
+          : 'review-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors';
+      });
+      renderReviewList();
+    }
+
+    function renderReviewList() {
+      const container = document.getElementById('review-list');
+      const res = state.lastResult;
+      if (!res || !res.reviewItems) { container.innerHTML = ''; return; }
+
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+      const filtered = res.reviewItems
+        .map((item, idx) => ({ item, num: idx + 1 }))
+        .filter(({ item }) => {
+          if (state.reviewFilter === 'ALL') return true;
+          if (state.reviewFilter === 'WRONG') return item.userAnswer !== item.answer;
+          return item.subcat === state.reviewFilter;
+        });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Tidak ada soal pada filter ini.</div>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      filtered.forEach(({ item, num }) => {
+        const u = item.userAnswer;
+        const isCorrect = u === item.answer;
+        const hasVisualOpt = Array.isArray(item.optionVisuals) && item.optionVisuals.length === 5;
+
+        const statusBadge = u === undefined
+          ? `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">Kosong (0)</span>`
+          : isCorrect
+            ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">✓ Benar (+5)</span>`
+            : `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">✕ Salah • Jawaban Anda ${letters[u]}</span>`;
+
+        const promptBlock = typeof item.promptVisual === 'function'
+          ? `<div class="my-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex justify-center overflow-x-auto">${item.promptVisual()}</div>`
+          : '';
+
+        let optionsHtml = '';
+        if (hasVisualOpt) {
+          optionsHtml = `<div class="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2.5">` +
+            item.optionVisuals.map((svgStr, i) => {
+              const isKey = i === item.answer;
+              const isUser = i === u;
+              let cls = 'border-slate-200 bg-white';
+              if (isKey) cls = 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200';
+              else if (isUser) cls = 'border-rose-400 bg-rose-50';
+              return `
+                <div class="p-2.5 rounded-xl border-2 flex flex-col items-center gap-2 ${cls}">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-black ${isKey ? 'text-emerald-800' : 'text-slate-700'}">${letters[i]}</span>
+                    ${isKey ? '<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">Kunci</span>' : ''}
+                    ${isUser && !isKey ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">Anda</span>' : ''}
+                  </div>
+                  ${svgStr}
+                </div>`;
+            }).join('') + `</div>`;
+        } else {
+          optionsHtml = `<div class="mt-4 space-y-2">` +
+            item.options.map((txt, i) => {
+              const isKey = i === item.answer;
+              const isUser = i === u;
+              let cls = 'border-slate-200 bg-white text-slate-700';
+              if (isKey) cls = 'border-emerald-400 bg-emerald-50 text-emerald-950 font-semibold';
+              else if (isUser) cls = 'border-rose-300 bg-rose-50 text-rose-950';
+              return `
+                <div class="p-3 rounded-xl border text-sm flex items-start gap-2.5 ${cls}">
+                  <span class="w-6 h-6 rounded-md bg-white border border-slate-300 text-xs font-bold flex items-center justify-center shrink-0">${letters[i]}</span>
+                  <span class="flex-1">${escapeHtml(txt)}</span>
+                  ${isKey ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-600 text-white shrink-0">Kunci</span>' : ''}
+                  ${isUser && !isKey ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-600 text-white shrink-0">Anda</span>' : ''}
+                </div>`;
+            }).join('') + `</div>`;
+        }
+
+        const card = document.createElement('article');
+        card.className = 'bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-1 rounded-lg bg-obsidian-950 text-amber-300 text-xs font-extrabold font-mono">#${num}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 border border-violet-200 text-xs font-bold">${item.subcat}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">${escapeHtml(item.aspect)}</span>
+              ${item.spentSec > 0 ? `<span class="text-[11px] font-mono text-slate-400">⏱ ${item.spentSec} dtk</span>` : ''}
+            </div>
+            ${statusBadge}
+          </div>
+          <p class="text-sm sm:text-base text-slate-800 font-semibold leading-relaxed whitespace-pre-line">${escapeHtml(item.question)}</p>
+          ${promptBlock}
+          ${optionsHtml}
+          <div class="mt-4 p-4 rounded-2xl bg-violet-50/75 border border-violet-100">
+            <div class="text-xs font-black uppercase tracking-wide text-violet-800 mb-1">Bedah Logika &amp; Pembahasan</div>
+            <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(item.explanation)}</p>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function retryCurrentPackage() {
+      if (!state.lastResult) return;
+      startSession(state.lastResult.packageId, state.lastResult.mode || 'exam');
+    }
+
+    /* =======================================================================
+       11. KARTU HASIL SHAREABLE (PREVIEW, PNG CANVAS & SALIN TEKS)
+       ======================================================================= */
+    function updateShareCardPreview() {
+      const res = state.lastResult;
+      if (!res) return;
+      const raw = (document.getElementById('share-name-input').value || '').trim();
+      try { localStorage.setItem(STORAGE_KEYS.USER_NAME, raw); } catch {}
+
+      document.getElementById('card-user-name').textContent = raw || 'Master Figural CPNS';
+      document.getElementById('card-date').textContent = formatDateIndo(res.date);
+      document.getElementById('card-package-label').textContent = res.shortName;
+      document.getElementById('card-projected').textContent = res.projectedTiu;
+      document.getElementById('card-accuracy').textContent = `${res.accuracyPct}%`;
+      document.getElementById('card-speed').textContent = `${res.avgSecPerQ} dtk`;
+
+      const fig = res.subcats.Figural;
+      document.getElementById('card-figural').textContent = fig ? `${fig.correct}/${fig.total}` : '—';
+
+      const badge = document.getElementById('card-pg-badge');
+      if (res.isGameOver) {
+        badge.textContent = 'GAME OVER';
+        badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-rose-500 text-white';
+      } else if (res.passedPg) {
+        badge.textContent = res.mode === 'survival' ? `SURVIVED ${res.livesLeft}♥` : '✓ LULUS PG';
+        badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-400 text-obsidian-950';
+      } else {
+        badge.textContent = 'LATIH LAGI';
+        badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-violet-300 text-obsidian-950';
+      }
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    }
+
+    function downloadResultCardPNG() {
+      const res = state.lastResult;
+      if (!res) return;
+      try {
+        const canvas = document.createElement('canvas');
+        const W = 1080, H = 1080;
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#07080f');
+        grad.addColorStop(0.55, '#0d0e17');
+        grad.addColorStop(1, '#3b0764');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+        ctx.beginPath(); ctx.arc(920, 140, 240, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(139, 92, 246, 0.16)';
+        ctx.beginPath(); ctx.arc(140, 950, 250, 0, Math.PI * 2); ctx.fill();
+
+        drawRoundedRect(ctx, 64, 64, W - 128, H - 128, 40);
+        ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(167,139,250,0.32)'; ctx.lineWidth = 2; ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '900 26px Inter, system-ui, sans-serif';
+        ctx.fillText('TIU ULTRA HOTS • EXTREME LAB', 120, 150);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 24px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(formatDateIndo(res.date), W - 120, 150);
+        ctx.textAlign = 'left';
+
+        const name = (document.getElementById('share-name-input').value || '').trim() || 'Master Figural CPNS';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 54px Inter, system-ui, sans-serif';
+        ctx.fillText(name.slice(0, 26), 120, 255);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '500 28px Inter, system-ui, sans-serif';
+        ctx.fillText(res.packageName, 120, 305);
+
+        drawRoundedRect(ctx, 120, 365, W - 240, 230, 30);
+        ctx.fillStyle = 'rgba(255,255,255,0.09)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.stroke();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 24px Inter, system-ui, sans-serif';
+        ctx.fillText('PROYEKSI SKOR TIU (PG RESMI: 80)', 165, 425);
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '800 112px "JetBrains Mono", monospace';
+        ctx.fillText(String(res.projectedTiu), 165, 545);
+
+        const sw = ctx.measureText(String(res.projectedTiu)).width;
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 36px Inter, system-ui, sans-serif';
+        ctx.fillText('/ 175', 180 + sw, 545);
+
+        const badgeW = 290, badgeX = W - 165 - badgeW;
+        drawRoundedRect(ctx, badgeX, 450, badgeW, 64, 18);
+        ctx.fillStyle = res.isGameOver ? '#e11d48' : (res.passedPg ? '#fbbf24' : '#a78bfa');
+        ctx.fill();
+        ctx.fillStyle = res.isGameOver ? '#ffffff' : '#07080f';
+        ctx.font = '900 24px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        const bText = res.isGameOver ? 'GAME OVER' : (res.mode === 'survival' ? `SURVIVED ${res.livesLeft}♥` : (res.passedPg ? 'LULUS PG TIU' : 'LATIH LAGI'));
+        ctx.fillText(bText, badgeX + badgeW / 2, 491);
+        ctx.textAlign = 'left';
+
+        const fig = res.subcats.Figural;
+        const boxes = [
+          { label: 'AKURASI', val: `${res.accuracyPct}%`, sub: `${res.correctCount}/${res.totalQ} Benar` },
+          { label: 'FIGURAL HOTS', val: fig ? `${fig.correct}/${fig.total}` : '—', sub: fig ? `${Math.round((fig.correct / fig.total) * 100)}% Tepat` : 'Tidak diuji' },
+          { label: 'KECEPATAN', val: `${res.avgSecPerQ} dtk`, sub: 'Rata-rata / soal' }
+        ];
+        const gap = 24, boxW = (W - 240 - gap * 2) / 3;
+        boxes.forEach((b, i) => {
+          const x = 120 + i * (boxW + gap), y = 640;
+          drawRoundedRect(ctx, x, y, boxW, 200, 26);
+          ctx.fillStyle = 'rgba(7,8,15,0.65)'; ctx.fill();
+          ctx.strokeStyle = 'rgba(167,139,250,0.22)'; ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '700 22px Inter, system-ui, sans-serif';
+          ctx.fillText(b.label, x + boxW / 2, y + 52);
+
+          ctx.fillStyle = i === 1 ? '#a78bfa' : '#ffffff';
+          ctx.font = '800 54px "JetBrains Mono", monospace';
+          ctx.fillText(b.val, x + boxW / 2, y + 125);
+
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '500 21px Inter, system-ui, sans-serif';
+          ctx.fillText(b.sub, x + boxW / 2, y + 168);
+          ctx.textAlign = 'left';
+        });
+
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        ctx.font = '500 22px Inter, system-ui, sans-serif';
+        ctx.fillText(`Total Durasi: ${formatDurationHuman(res.elapsedSec)} • Skor Aktual: ${res.actualScore}/${res.actualMax}`, 120, 925);
+
+        const a = document.createElement('a');
+        a.download = `TIU-Ultra-HOTS-${res.packageId}.png`;
+        a.href = canvas.toDataURL('image/png');
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Kartu sertifikasi PNG berhasil diunduh!', 'success');
+      } catch (e) {
+        console.error(e);
+        showToast('Gagal membuat gambar PNG di browser ini.', 'error');
+      }
+    }
+
+    function copyResultSummary() {
+      const res = state.lastResult;
+      if (!res) return;
+
+      const userName = (document.getElementById('share-name-input').value || '').trim() || 'Master Figural CPNS';
+      const subLines = ['Figural', 'Numerik', 'Verbal']
+        .filter(sc => res.subcats && res.subcats[sc])
+        .map(sc => {
+          const d = res.subcats[sc];
+          const pct = Math.round((d.correct / d.total) * 100);
+          return `• ${sc}: ${d.correct}/${d.total} benar (${pct}%)`;
+        })
+        .join('\n');
+
+      const statusTxt = res.isGameOver
+        ? 'GAME OVER (0 Nyawa)'
+        : (res.mode === 'survival' ? `SURVIVED (${res.livesLeft} Nyawa Tersisa)` : (res.passedPg ? 'LULUS PG 80' : 'BELUM PG 80'));
+
+      const summaryText = [
+        `Laporan TIU Ultra HOTS — ${userName}`,
+        `${res.packageName}`,
+        `Proyeksi Skor TIU: ${res.projectedTiu}/175 (${statusTxt})`,
+        `Akurasi: ${res.correctCount}/${res.totalQ} (${res.accuracyPct}%) | Kecepatan: ${res.avgSecPerQ} dtk/soal`,
+        subLines,
+        `Durasi Total: ${formatDurationHuman(res.elapsedSec)} | TIU Ultra HOTS Extreme Lab`
+      ].join('\n');
+
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = summaryText;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast('Ringkasan skor Ultra-HOTS berhasil disalin!', 'success');
+        } else {
+          showToast('Gagal menyalin teks otomatis.', 'warning');
+        }
+      } catch (e) {
+        console.warn('Copy gagal:', e);
+        showToast('Tidak dapat menyalin teks di browser ini.', 'error');
+      }
+    }
+
+    /* =======================================================================
+       12. DASHBOARD BERANDA & LOG PERFORMA
+       ======================================================================= */
+    function renderHomeDashboard() {
+      const saved = getSavedSession();
+      const resumeBanner = document.getElementById('resume-banner');
+      if (saved && PACKAGES[saved.packageId]) {
+        const answeredCount = Object.keys(saved.answers || {}).length;
+        const totalQ = (saved.questionIds || []).length;
+        const timeInfo = saved.mode !== 'practice' ? `, sisa ${formatTime(saved.remainingSec || 0)}` : ' (Mode Belajar)';
+        const livesInfo = saved.mode === 'survival' ? ` • ${saved.lives ?? 3}♥` : '';
+        document.getElementById('resume-banner-text').textContent =
+          `Progres tersimpan: ${PACKAGES[saved.packageId].shortName} (${answeredCount}/${totalQ} terjawab${timeInfo}${livesInfo}).`;
+        resumeBanner.classList.remove('hidden');
+      } else {
+        resumeBanner.classList.add('hidden');
+      }
+
+      const history = getHistory();
+      ['ultra-figural-20', 'survival-figural', 'tiu-ultra-30'].forEach(pkgId => {
+        const el = document.getElementById(`best-${pkgId}`);
+        if (!el) return;
+        const matches = history.filter(h => h.packageId === pkgId);
+        if (!matches.length) {
+          el.textContent = 'Belum dikerjakan';
+        } else {
+          const best = matches.reduce((a, b) => (b.projectedTiu > a.projectedTiu ? b : a), matches[0]);
+          el.textContent = `Terbaik: ${best.projectedTiu}/175 (${best.accuracyPct}%) ${best.passedPg && !best.isGameOver ? '✓' : ''}`;
+        }
+      });
+
+      const listEl = document.getElementById('history-list');
+      const clearBtn = document.getElementById('clear-history-btn');
+
+      if (!history.length) {
+        clearBtn.classList.add('hidden');
+        listEl.innerHTML = `
+          <div class="bg-white rounded-3xl border border-dashed border-slate-300 p-8 text-center">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900">Belum Ada Log Performa</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Mulai Maraton 20 Figural Ultra-HOTS atau Mode Survival 3 Nyawa. Semua catatan skor dan kecepatan Anda otomatis tersimpan di sini.</p>
+          </div>
+        `;
+        return;
+      }
+
+      clearBtn.classList.remove('hidden');
+      listEl.innerHTML = '';
+      history.forEach(item => {
+        const badgeHtml = item.isGameOver
+          ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-800">Game Over</span>`
+          : item.mode === 'survival'
+            ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-900">Survived ${item.livesLeft}♥</span>`
+            : `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${item.passedPg ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${item.passedPg ? 'Lulus PG 80' : 'Belum PG'}</span>`;
+
+        const row = document.createElement('div');
+        row.className = 'bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-extrabold text-slate-900 text-sm sm:text-base">${escapeHtml(item.packageName)}</span>
+              ${badgeHtml}
+            </div>
+            <div class="text-xs text-slate-500 mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>${formatDateIndo(item.date)}</span>
+              <span>•</span>
+              <span>Akurasi ${item.correctCount}/${item.totalQ} (${item.accuracyPct}%)</span>
+              <span>•</span>
+              <span class="font-mono text-violet-700 font-bold">${item.avgSecPerQ} dtk/soal</span>
+              <span>•</span>
+              <span>Durasi ${formatDurationHuman(item.elapsedSec)}</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+            <div class="text-left sm:text-right">
+              <div class="text-[11px] font-medium text-slate-500">Proyeksi TIU</div>
+              <div class="text-2xl font-black font-mono text-slate-950 leading-none">${item.projectedTiu}<span class="text-xs font-normal text-slate-400">/175</span></div>
+            </div>
+            <button onclick="startSession('${item.packageId}', '${item.mode || 'exam'}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-violet-600 hover:text-white text-slate-700 text-xs font-bold transition-colors">
+              Ulangi
+            </button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    /* =======================================================================
+       13. PINTASAN KEYBOARD, BACKDROP HANDLER & INISIALISASI
+       ======================================================================= */
+    document.addEventListener('keydown', (e) => {
+      const zoomOpen = !document.getElementById('zoom-modal').classList.contains('hidden');
+      if (zoomOpen) {
+        if (e.key === 'Escape') closeZoomModal();
+        return;
+      }
+
+      const modalOpen = !document.getElementById('custom-modal').classList.contains('hidden');
+      if (modalOpen) {
+        if (e.key === 'Escape') closeModal();
+        return;
+      }
+
+      if (state.view !== 'exam' || state.survivalEnding) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+      const key = e.key.toUpperCase();
+      const letterIdx = ['A', 'B', 'C', 'D', 'E'].indexOf(key);
+      if (letterIdx !== -1) {
+        e.preventDefault();
+        selectOption(letterIdx);
+      } else if (key === 'R') {
+        e.preventDefault();
+        toggleFlagCurrent();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (state.currentIndex < state.questions.length - 1) goToQuestion(state.currentIndex + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (state.currentIndex > 0) goToQuestion(state.currentIndex - 1);
+      }
+    });
+
+    document.getElementById('custom-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'custom-modal') closeModal();
+    });
+
+    document.getElementById('zoom-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'zoom-modal') closeZoomModal();
+    });
+
+    document.getElementById('nav-sidebar-wrapper').addEventListener('click', (e) => {
+      if (e.target.id === 'nav-sidebar-wrapper') toggleMobileNav();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderHomeDashboard();
+    });
+  </script>
+</body>
+</html>
