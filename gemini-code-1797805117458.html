@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Portal Terpadu Simulasi CAT SKD CPNS 2027 (TWK, TIU, TKP) Level 1, 2, dan 3 oleh LKP Rumah Guru Sejahtera." />
+  <title>Portal Terpadu CAT SKD CPNS 2027 — LKP Rumah Guru Sejahtera</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            rgs: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .fade-in { animation: fadeIn 0.25s ease-out forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col antialiased selection:bg-emerald-600 selection:text-white transition-colors duration-200">
+
+  <!-- ==================== HEADER NAVIGASI PORTAL ==================== -->
+  <header id="portal-header" class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <a href="#beranda" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1 shadow-xs flex items-center justify-center shrink-0">
+          <img
+            src="https://res.cloudinary.com/dbniitdej/image/upload/v1748787284/logo_rgs_xvzpxg.png"
+            alt="Logo LKP Rumah Guru Sejahtera"
+            class="w-full h-full object-contain"
+            onerror="this.onerror=null;this.src='https://placehold.co/80x80/064e3b/ffffff?text=RGS';"
+          />
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white tracking-tight group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
+              LKP Rumah Guru Sejahtera
+            </span>
+            <span class="hidden md:inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+              PORTAL RESMI 2027
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium">
+            Sistem Terpadu Simulasi CAT SKD CPNS
+          </p>
+        </div>
+      </a>
+
+      <!-- Menu Navigasi Desktop -->
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-600 dark:text-slate-300">
+        <a href="#paket-level" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Paket Simulasi</a>
+        <a href="#referensi-eksternal" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Materi &amp; Referensi</a>
+        <a href="#passing-grade" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Standar BKN</a>
+        <a href="#riwayat-gabungan" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Riwayat Skor</a>
+      </nav>
+
+      <!-- Kontrol Kanan -->
+      <div class="flex items-center gap-2">
+        <a
+          href="https://bikin-rapi.github.io/SKD-CPNS-ANTI-RIBET/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-900/40 dark:text-emerald-300 dark:hover:bg-emerald-900/70 border border-emerald-200 dark:border-emerald-800 transition-colors"
+        >
+          <span>SKD Anti-Ribet</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        </a>
+
+        <button
+          type="button"
+          onclick="portal.toggleTheme()"
+          aria-label="Ubah Tema Gelap atau Terang"
+          class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition-colors"
+        >
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== KONTEN UTAMA PORTAL ==================== -->
+  <main id="portal-main" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-10 fade-in">
+
+    <!-- HERO BANNER -->
+    <section id="beranda" class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rgs-950 via-rgs-900 to-teal-800 text-white p-6 sm:p-10 shadow-xl border border-emerald-700/40">
+      <div class="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-emerald-400/15 blur-3xl pointer-events-none"></div>
+      <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-amber-400/15 blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="inline-flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-400/35">
+              ★ 3 Level Simulasi Terintegrasi (C4–C6 HOTS)
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-400/20 text-emerald-100 border border-emerald-400/30">
+              Acuan CAT BKN &amp; PermenPANRB
+            </span>
+          </div>
+
+          <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+            Portal Terpadu Simulasi <span class="text-amber-300">CAT SKD CPNS 2027</span>
+          </h1>
+          <p class="text-sm sm:text-base text-emerald-100/90 max-w-2xl leading-relaxed">
+            Akses seluruh tingkat latihan <strong>TWK, TIU, dan TKP</strong> dari <strong>LKP Rumah Guru Sejahtera</strong> dalam satu repositori terpadu. Dilengkapi soal stimulus tabel, sintesis multi-teks, figural SVG, dilema ASN BerAKHLAK, serta tautan materi pengayaan TKP.
+          </p>
+
+          <div class="pt-2 flex flex-wrap gap-3">
+            <a href="#paket-level" class="px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-rgs-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition-all inline-flex items-center gap-2">
+              <span>Mulai Pilih Level Simulasi</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+            </a>
+            <a href="#referensi-eksternal" class="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-bold text-sm transition-all inline-flex items-center gap-2">
+              <span>Buka Materi &amp; Referensi TKP</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Ringkasan Cepat Ekosistem -->
+        <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+          <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15">
+            <div class="text-2xl sm:text-3xl font-extrabold text-amber-300">3 Level</div>
+            <div class="text-xs text-emerald-100 mt-1">Bertingkat dari HOTS Inti hingga Ultra-HOTS</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15">
+            <div class="text-2xl sm:text-3xl font-extrabold text-white">150+</div>
+            <div class="text-xs text-emerald-100 mt-1">Total Sesi Soal &amp; Pembahasan Terverifikasi</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15">
+            <div class="text-2xl sm:text-3xl font-extrabold text-emerald-300">100%</div>
+            <div class="text-xs text-emerald-100 mt-1">Skoring &amp; Proyeksi Ambang Batas BKN</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15">
+            <div id="hero-history-count" class="text-2xl sm:text-3xl font-extrabold text-white">0</div>
+            <div class="text-xs text-emerald-100 mt-1">Riwayat Tryout Tersimpan di Perangkat</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PILIHAN 3 LEVEL SIMULASI TERINTEGRASI -->
+    <section id="paket-level" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Modul Simulasi Utama</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">Pilih Level Simulasi CAT SKD CPNS 2027</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          Gunakan <strong>Mode Workspace</strong> untuk navigasi cepat antarlevel, atau <strong>Layar Penuh</strong> untuk cetak PDF.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- LEVEL 1 -->
+        <article class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-500 p-6 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between gap-5">
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">LEVEL 1</span>
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">60 Soal • C4–C6</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">
+              Simulasi CAT Ultra-HOTS &amp; HOTS Inti
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Mencakup <strong>Paket 1 (HOTS Inti)</strong>, <strong>Paket 2 (Ultra-HOTS Stimulus Kompleks)</strong>, serta <strong>Marathon 60 Soal</strong>. Dilengkapi koreksi langsung, matriks figural 3×3 SVG, dan mode acak soal.
+            </p>
+            <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1.5 pt-1">
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Mode Latihan HOTS &amp; Mode Ujian CAT BKN</li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Filter Pembahasan (Semua / Salah / Subtes)</li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Timer Rasio BKN (35/65 Mnt) atau Penuh 100 Mnt</li>
+            </ul>
+          </div>
+          <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <button
+              type="button"
+              onclick="portal.openWorkspace('./level-1.html', 'Level 1 — Ultra-HOTS & HOTS Inti', 'level-1')"
+              class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors flex items-center justify-center gap-2"
+            >
+              <span>Buka Level 1 (Workspace)</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+            <a
+              href="./level-1.html"
+              class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5"
+            >
+              <span>Buka Halaman Penuh</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- LEVEL 2 -->
+        <article class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500 p-6 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between gap-5">
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300">LEVEL 2</span>
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">30 Soal Unik • HOTS</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">
+              Simulasi CAT HOTS Terverifikasi &amp; Laporan Formasi
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Bank soal HOTS tersendiri (10 TWK, 10 TIU termasuk Figural SVG, 10 TKP 6 Aspek Resmi) lengkap dengan identitas <strong>Nama &amp; Formasi Tujuan 2027</strong> serta analisis penguasaan per topik.
+            </p>
+            <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1.5 pt-1">
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>Profil Peserta &amp; Target Formasi Tersimpan</li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>Distribusi Bobot Skor TKP 1–5 Lengkap</li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>Laporan Siap Cetak / Simpan PDF</li>
+            </ul>
+          </div>
+          <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <button
+              type="button"
+              onclick="portal.openWorkspace('./level-2.html', 'Level 2 — HOTS Terverifikasi & Laporan Formasi', 'level-2')"
+              class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition-colors flex items-center justify-center gap-2"
+            >
+              <span>Buka Level 2 (Workspace)</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+            <a
+              href="./level-2.html"
+              class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5"
+            >
+              <span>Buka Halaman Penuh</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- LEVEL 3 -->
+        <article class="rounded-3xl bg-white dark:bg-slate-900 border-2 border-amber-400/80 dark:border-amber-500/70 p-6 shadow-md hover:shadow-lg transition-all flex flex-col justify-between gap-5 relative overflow-hidden">
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-rose-600 text-white">LEVEL 3 • EKSEKUTIF</span>
+              <span class="text-xs font-bold text-amber-600 dark:text-amber-400">60 Soal • C5–C6</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">
+              Edisi Master Stimulus Kompleks &amp; Marathon
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Menggabungkan antarmuka pro-evaluasi Level 2 dengan bank soal <strong>60 butir HOTS &amp; Ultra-HOTS</strong> (stimulus tabel, multi-teks kebijakan, matriks SVG, dan uji stamina Marathon 60 soal).
+            </p>
+            <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1.5 pt-1">
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Pemilih Edisi: Ultra-HOTS, HOTS Inti, &amp; Marathon</li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Dilema TKP Multi-Pihak BerAKHLAK Tekanan Tinggi</li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Rekomendasi Simulasi Tahap Akhir Pra-Ujian</li>
+            </ul>
+          </div>
+          <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <button
+              type="button"
+              onclick="portal.openWorkspace('./level-3.html', 'Level 3 — Edisi Master Ultra-HOTS & Marathon', 'level-3')"
+              class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm shadow-sm transition-colors flex items-center justify-center gap-2"
+            >
+              <span>Buka Level 3 (Workspace)</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+            <a
+              href="./level-3.html"
+              class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5"
+            >
+              <span>Buka Halaman Penuh</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PUSAT MATERI & TAUTAN REFERENSI EKSTERNAL -->
+    <section id="referensi-eksternal" class="space-y-4">
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Pengayaan &amp; Sumber Belajar</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">Tautan Referensi &amp; Portal Pendukung SKD CPNS</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Link 1: SKD CPNS ANTI-RIBET -->
+        <a
+          href="https://bikin-rapi.github.io/SKD-CPNS-ANTI-RIBET/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-500 p-6 shadow-sm hover:shadow-md transition-all flex items-start gap-4"
+        >
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <div class="space-y-1.5 flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">PORTAL PRAKTIS</span>
+              <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                Kunjungi
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              </span>
+            </div>
+            <h3 class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
+              SKD CPNS Anti-Ribet
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Akses panduan ringkas, latihan cepat, dan sumber persiapan SKD CPNS praktis berbasis web untuk mendampingi sesi simulasi CAT Anda.
+            </p>
+            <div class="text-[11px] font-mono text-slate-400 truncate pt-1">
+              https://bikin-rapi.github.io/SKD-CPNS-ANTI-RIBET/
+            </div>
+          </div>
+        </a>
+
+        <!-- Link 2: Materi TKP DataDikdasmen -->
+        <a
+          href="https://www.datadikdasmen.com/2018/09/materi-tes-karakteristik-pribadi-tkp.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-500 dark:hover:border-amber-500 p-6 shadow-sm hover:shadow-md transition-all flex items-start gap-4"
+        >
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          </div>
+          <div class="space-y-1.5 flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">MATERI TKP</span>
+              <span class="text-xs font-semibold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                Pelajari Materi
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              </span>
+            </div>
+            <h3 class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+              Materi Tes Karakteristik Pribadi (TKP) — DataDikdasmen
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Referensi mendalam aspek penilaian TKP (Pelayanan Publik, Jejaring Kerja, Sosial Budaya, TIK, Profesionalisme, dan Integritas) untuk membidik skor maksimal 5 poin.
+            </p>
+            <div class="text-[11px] font-mono text-slate-400 truncate pt-1">
+              https://www.datadikdasmen.com/2018/09/materi-tes-karakteristik-pribadi-tkp.html
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ACUAN STANDAR CAT BKN & STRATEGI SKD 2027 -->
+    <section id="passing-grade" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Standar Resmi Ujian</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">Acuan Nilai Ambang Batas (Passing Grade) SKD CPNS</h2>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 self-start">
+          Total Resmi BKN: 110 Soal • 100 Menit • Skor Maks 550
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+              <th class="py-3 px-4 font-bold">Subtes SKD</th>
+              <th class="py-3 px-4 font-bold text-center">Jumlah Soal BKN</th>
+              <th class="py-3 px-4 font-bold text-center">Bobot Nilai</th>
+              <th class="py-3 px-4 font-bold text-center">Passing Grade Umum</th>
+              <th class="py-3 px-4 font-bold text-center">Skor Maksimal</th>
+              <th class="py-3 px-4 font-bold">Fokus Utama HOTS 2027</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="py-3.5 px-4 font-extrabold text-rose-700 dark:text-rose-400">TWK</td>
+              <td class="py-3.5 px-4 text-center font-semibold">30 Soal</td>
+              <td class="py-3.5 px-4 text-center">Benar +5 • Salah/Kosong 0</td>
+              <td class="py-3.5 px-4 text-center font-extrabold text-emerald-700 dark:text-emerald-400">65</td>
+              <td class="py-3.5 px-4 text-center font-semibold">150</td>
+              <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Pilar Negara, Integritas, Bela Negara Siber, EYD V &amp; Penalaran Teks</td>
+            </tr>
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="py-3.5 px-4 font-extrabold text-indigo-700 dark:text-indigo-400">TIU</td>
+              <td class="py-3.5 px-4 text-center font-semibold">35 Soal</td>
+              <td class="py-3.5 px-4 text-center">Benar +5 • Salah/Kosong 0</td>
+              <td class="py-3.5 px-4 text-center font-extrabold text-emerald-700 dark:text-emerald-400">80</td>
+              <td class="py-3.5 px-4 text-center font-semibold">175</td>
+              <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Silogisme, Analitis 2D, Numerik Kuantitatif, Peluang &amp; Figural Spasial</td>
+            </tr>
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="py-3.5 px-4 font-extrabold text-amber-700 dark:text-amber-400">TKP</td>
+              <td class="py-3.5 px-4 text-center font-semibold">45 Soal</td>
+              <td class="py-3.5 px-4 text-center">Skala 1 – 5 • Kosong 0</td>
+              <td class="py-3.5 px-4 text-center font-extrabold text-emerald-700 dark:text-emerald-400">166</td>
+              <td class="py-3.5 px-4 text-center font-semibold">225</td>
+              <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">Pelayanan Publik, Jejaring, Sosbud, TIK/UU PDP, Profesionalisme &amp; Anti-Radikalisme</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- RIWAYAT SKOR GABUNGAN LINTAS LEVEL -->
+    <section id="riwayat-gabungan" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Riwayat Tryout Gabungan (Seluruh Level)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Otomatis membaca hasil latihan terbaru Anda dari Level 1, Level 2, dan Level 3 di perangkat ini.</p>
+        </div>
+        <button type="button" onclick="portal.loadCombinedHistory()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+          Muat Ulang Riwayat
+        </button>
+      </div>
+      <div id="combined-history-list" class="space-y-2.5"></div>
+    </section>
+  </main>
+
+  <!-- ==================== FULLSCREEN WORKSPACE VIEWER (IFRAME TERPADU) ==================== -->
+  <div id="workspace-overlay" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col">
+    <!-- Top Switcher Bar -->
+    <div class="h-14 bg-slate-900 border-b border-slate-800 px-3 sm:px-5 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <button
+          type="button"
+          onclick="portal.closeWorkspace()"
+          class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          <span>Portal</span>
+        </button>
+        <span id="workspace-title" class="text-xs sm:text-sm font-bold text-emerald-300 truncate">Simulasi CAT</span>
+      </div>
+
+      <!-- Tombol Pindah Level Cepat -->
+      <div class="flex items-center gap-1.5">
+        <div class="hidden md:inline-flex items-center bg-slate-800 rounded-xl p-1 border border-slate-700">
+          <button type="button" data-ws="level-1" onclick="portal.openWorkspace('./level-1.html', 'Level 1 — Ultra-HOTS & HOTS Inti', 'level-1')" class="ws-tab px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Level 1</button>
+          <button type="button" data-ws="level-2" onclick="portal.openWorkspace('./level-2.html', 'Level 2 — HOTS Terverifikasi & Laporan Formasi', 'level-2')" class="ws-tab px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Level 2</button>
+          <button type="button" data-ws="level-3" onclick="portal.openWorkspace('./level-3.html', 'Level 3 — Edisi Master Ultra-HOTS & Marathon', 'level-3')" class="ws-tab px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Level 3</button>
+        </div>
+
+        <a
+          id="workspace-open-direct"
+          href="./level-1.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors shrink-0"
+          title="Buka di tab penuh untuk cetak PDF"
+        >
+          <span class="hidden sm:inline">Tab Penuh</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Iframe Area -->
+    <iframe id="workspace-frame" src="about:blank" title="Ruang Simulasi CAT SKD CPNS 2027" class="w-full flex-1 bg-white dark:bg-slate-950 border-0"></iframe>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2.5">
+        <img
+          src="https://res.cloudinary.com/dbniitdej/image/upload/v1748787284/logo_rgs_xvzpxg.png"
+          alt="Logo RGS"
+          class="w-7 h-7 rounded-lg object-contain bg-white p-0.5 border border-slate-200 dark:border-slate-700"
+          onerror="this.onerror=null;this.src='https://placehold.co/48x48/064e3b/ffffff?text=RGS';"
+        />
+        <span>© 2027 <strong class="text-slate-800 dark:text-slate-200">LKP Rumah Guru Sejahtera</strong> • Portal Terpadu CAT SKD CPNS.</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-4 font-semibold">
+        <a href="https://bikin-rapi.github.io/SKD-CPNS-ANTI-RIBET/" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">SKD Anti-Ribet ↗</a>
+        <a href="https://www.datadikdasmen.com/2018/09/materi-tes-karakteristik-pribadi-tkp.html" target="_blank" rel="noopener noreferrer" class="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">Materi TKP DataDikdasmen ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== PORTAL SCRIPT ==================== -->
+  <script>
+    const portal = {
+      init() {
+        this.loadTheme();
+        this.loadCombinedHistory();
+      },
+
+      loadTheme() {
+        const saved = localStorage.getItem('rgs_portal_theme') || localStorage.getItem('rgs_skd_2027_theme_v2') || localStorage.getItem('rgs_skd2027_theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = saved ? saved === 'dark' : prefersDark;
+        document.documentElement.classList.toggle('dark', isDark);
+      },
+
+      toggleTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        const val = isDark ? 'dark' : 'light';
+        // Sinkronkan tema ke seluruh modul Level 1, 2, dan 3
+        localStorage.setItem('rgs_portal_theme', val);
+        localStorage.setItem('rgs_skd_2027_theme_v2', val);
+        localStorage.setItem('rgs_skd2027_theme', val);
+      },
+
+      openWorkspace(url, title, key) {
+        const overlay = document.getElementById('workspace-overlay');
+        const frame = document.getElementById('workspace-frame');
+        const titleEl = document.getElementById('workspace-title');
+        const directLink = document.getElementById('workspace-open-direct');
+
+        titleEl.textContent = title;
+        directLink.href = url;
+        frame.src = url;
+
+        document.querySelectorAll('.ws-tab').forEach((btn) => {
+          const active = btn.getAttribute('data-ws') === key;
+          btn.className = active
+            ? 'ws-tab px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white transition'
+            : 'ws-tab px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+        });
+
+        overlay.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      },
+
+      closeWorkspace() {
+        const overlay = document.getElementById('workspace-overlay');
+        const frame = document.getElementById('workspace-frame');
+        overlay.classList.add('hidden');
+        frame.src = 'about:blank';
+        document.body.style.overflow = '';
+        this.loadCombinedHistory();
+      },
+
+      escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      },
+
+      loadCombinedHistory() {
+        const container = document.getElementById('combined-history-list');
+        const countEl = document.getElementById('hero-history-count');
+        const combined = [];
+
+        // Baca riwayat Level 1
+        try {
+          const lv1 = JSON.parse(localStorage.getItem('rgs_skd_2027_history_v2') || '[]');
+          lv1.forEach((item) => {
+            combined.push({
+              id: item.id || 0,
+              source: 'Level 1',
+              badgeCls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300',
+              title: item.pkgLabel || 'Simulasi Level 1',
+              name: item.participantName || 'Peserta',
+              date: item.date || '-',
+              score: item.totalScore,
+              max: item.maxTotalScore,
+              bkn: item.packageType === 'FULL' ? item.projectedBknTotal : null,
+              passed: !!item.allPassed
+            });
+          });
+        } catch (e) {}
+
+        // Baca riwayat Level 2 & Level 3
+        try {
+          const lv2 = JSON.parse(localStorage.getItem('rgs_skd2027_history') || '[]');
+          const mapPkg = { FULL: 'Tryout Lengkap SKD', TWK: 'Khusus TWK', TIU: 'Khusus TIU', TKP: 'Khusus TKP' };
+          lv2.forEach((item) => {
+            combined.push({
+              id: item.id || 0,
+              source: 'Level 2 / 3',
+              badgeCls: 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300',
+              title: mapPkg[item.packageType] || item.packageType || 'Simulasi SKD',
+              name: item.candidateName || 'Peserta',
+              date: item.date || '-',
+              score: item.totalScore,
+              max: item.maxTotalScore,
+              bkn: item.packageType === 'FULL' ? item.projectedBknTotal : null,
+              passed: !!item.passedAll
+            });
+          });
+        } catch (e) {}
+
+        combined.sort((a, b) => (b.id || 0) - (a.id || 0));
+        countEl.textContent = combined.length;
+
+        if (!combined.length) {
+          container.innerHTML = '<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">Belum ada riwayat simulasi tersimpan. Mulai kerjakan salah satu level di atas untuk melihat rekap skor otomatis di sini.</div>';
+          return;
+        }
+
+        container.innerHTML = combined.slice(0, 12).map((item) => `
+          <div class="rounded-2xl p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${item.badgeCls}">${item.source}</span>
+                <span class="font-bold text-sm text-slate-900 dark:text-white">${this.escapeHtml(item.title)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${item.passed ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300'}">
+                  ${item.passed ? 'LULUS PG' : 'BELUM PG'}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${this.escapeHtml(item.name)} • ${this.escapeHtml(item.date)}</p>
+            </div>
+            <div class="text-right">
+              <div class="text-base font-extrabold text-slate-900 dark:text-white">${item.score} / ${item.max}</div>
+              ${item.bkn !== null ? `<div class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Proyeksi BKN: ${item.bkn}/550</div>` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+    };
+
+    window.portal = portal;
+    document.addEventListener('DOMContentLoaded', () => portal.init());
+  </script>
+</body>
+</html>
